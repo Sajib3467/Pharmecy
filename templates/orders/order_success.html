@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}অর্ডার সফল - বক্কর ফার্মেসি{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                    </div>
+                    
+                    <h2 class="text-success mb-3">অর্ডার সফলভাবে সম্পন্ন হয়েছে!</h2>
+                    
+                    <p class="lead text-muted mb-4">
+                        আপনার অর্ডারের জন্য ধন্যবাদ। আমরা শীঘ্রই আপনার সাথে যোগাযোগ করব।
+                    </p>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6 mx-auto">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h5 class="text-primary mb-3">অর্ডার বিস্তারিত</h5>
+                                    <p class="mb-2">
+                                        <strong>অর্ডার নম্বর:</strong><br>
+                                        <span class="text-primary fs-5">#{{ order.order_number }}</span>
+                                    </p>
+                                    <p class="mb-2">
+                                        <strong>অর্ডারের তারিখ:</strong><br>
+                                        {{ order.created_at|date:"d F, Y - g:i A" }}
+                                    </p>
+                                    <p class="mb-2">
+                                        <strong>মোট পরিমাণ:</strong><br>
+                                        <span class="text-success fs-4">৳{{ order.total_amount }}</span>
+                                    </p>
+                                    <p class="mb-0">
+                                        <strong>পেমেন্ট পদ্ধতি:</strong><br>
+                                        <span class="badge bg-warning text-dark">ক্যাশ অন ডেলিভারি</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Items -->
+                    <div class="text-start mb-4">
+                        <h6 class="text-primary mb-3">অর্ডারকৃত পণ্যসমূহ:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>পণ্য</th>
+                                        <th>পরিমাণ</th>
+                                        <th>দাম</th>
+                                        <th>মোট</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in order.items.all %}
+                                        <tr>
+                                            <td>{{ item.product.name }}</td>
+                                            <td>{{ item.quantity }}</td>
+                                            <td>৳{{ item.price }}</td>
+                                            <td>৳{{ item.get_total }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>মোট:</strong></td>
+                                        <td><strong>৳{{ order.total_amount }}</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Next Steps -->
+                    <div class="row text-start mb-4">
+                        <div class="col-md-6">
+                            <div class="card border-success">
+                                <div class="card-header bg-success text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-truck me-2"></i>ডেলিভারি তথ্য
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <p class="small mb-2">
+                                        <strong>ডেলিভারি ঠিকানা:</strong><br>
+                                        {{ order.shipping_address }}<br>
+                                        {{ order.city }}
+                                        {% if order.postal_code %}, {{ order.postal_code }}{% endif %}
+                                    </p>
+                                    <p class="small mb-0">
+                                        <strong>প্রত্যাশিত ডেলিভারি:</strong><br>
+                                        <span class="text-success">২৪-৪৮ ঘন্টার মধ্যে</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-phone me-2"></i>যোগাযোগ
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <p class="small mb-2">
+                                        <strong>কাস্টমার সার্ভিস:</strong><br>
+                                        <i class="fas fa-phone me-1"></i> ০১৭০০০০০০০০
+                                    </p>
+                                    <p class="small mb-0">
+                                        <strong>ইমেইল:</strong><br>
+                                        <i class="fas fa-envelope me-1"></i> support@bokkorpharmacy.com
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prescription Notice -->
+                    {% regroup order.items.all by product.prescription_required as prescription_groups %}
+                    {% for group in prescription_groups %}
+                        {% if group.grouper %}
+                            <div class="alert alert-warning text-start">
+                                <h6 class="alert-heading">
+                                    <i class="fas fa-prescription me-2"></i>প্রেসক্রিপশন প্রয়োজন
+                                </h6>
+                                <p class="mb-2">
+                                    আপনার অর্ডারে এমন ওষুধ রয়েছে যার জন্য ডাক্তারের প্রেসক্রিপশন প্রয়োজন। 
+                                    নিম্নোক্ত উপায়ে প্রেসক্রিপশন জমা দিন:
+                                </p>
+                                <ul class="mb-0">
+                                    <li>হোয়াটসঅ্যাপ: +৮৮০ ১৭৫০-১৭১৬৮৫</li>
+                                    <li>ইমেইল: sajib35671@gmail.com</li>
+                                    <li>সরাসরি ডেলিভারি ম্যানের কাছে</li>
+                                </ul>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <a href="{% url 'orders:order_detail' order.order_number %}" 
+                           class="btn btn-primary">
+                            <i class="fas fa-eye me-2"></i>অর্ডার বিস্তারিত দেখুন
+                        </a>
+                        <a href="{% url 'products:product_list' %}" 
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-shopping-bag me-2"></i>আরো কিনাকাটা করুন
+                        </a>
+                        <a href="{% url 'orders:my_orders' %}" 
+                           class="btn btn-outline-secondary">
+                            <i class="fas fa-history me-2"></i>অর্ডার ইতিহাস দেখুন
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Information -->
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-shipping-fast text-success mb-2" style="font-size: 2rem;"></i>
+                            <h6>দ্রুত ডেলিভারি</h6>
+                            <p class="small text-muted">২৤-৪৮ ঘন্টার মধ্যে</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-certificate text-warning mb-2" style="font-size: 2rem;"></i>
+                            <h6>অথেনটিক ওষুধ</h6>
+                            <p class="small text-muted">১০০% গ্যারান্টি</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-headset text-primary mb-2" style="font-size: 2rem;"></i>
+                            <h6>২৪/৭ সাপোর্ট</h6>
+                            <p class="small text-muted">যেকোনো সময় যোগাযোগ</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

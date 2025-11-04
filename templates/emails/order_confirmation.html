@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অর্ডার নিশ্চিতকরণ - বক্কর ফার্মেসি</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .header .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .order-info {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        .item-name {
+            font-weight: bold;
+            color: #007bff;
+        }
+        .item-details {
+            color: #666;
+            font-size: 14px;
+        }
+        .total {
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .footer {
+            background-color: #343a40;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .contact-info {
+            margin-top: 15px;
+        }
+        .contact-info div {
+            margin: 5px 0;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #28a745;
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .status-badge {
+            background-color: #28a745;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="icon">💊</div>
+            <h1>বক্কর ফার্মেসি</h1>
+            <p>অর্ডার নিশ্চিতকরণ</p>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <h2>প্রিয় {{ order.user.get_full_name|default:order.user.username }},</h2>
+            
+            <p>আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে। আমরা শীঘ্রই আপনার অর্ডার প্রস্তুত করব।</p>
+
+            <!-- Order Details -->
+            <div class="order-info">
+                <h3>অর্ডারের তথ্য</h3>
+                <p><strong>অর্ডার নম্বর:</strong> #{{ order.id }}</p>
+                <p><strong>অর্ডারের তারিখ:</strong> {{ order.created_at|date:"d F Y, g:i A" }}</p>
+                <p><strong>স্ট্যাটাস:</strong> <span class="status-badge">{{ order.get_status_display }}</span></p>
+                
+                <h4>ডেলিভারি ঠিকানা:</h4>
+                <p>{{ order.shipping_address }}</p>
+                <p><strong>ফোন:</strong> {{ order.phone }}</p>
+            </div>
+
+            <!-- Order Items -->
+            <div class="order-info">
+                <h3>অর্ডারকৃত পণ্যসমূহ</h3>
+                {% for item in order.items.all %}
+                <div class="order-item">
+                    <div>
+                        <div class="item-name">{{ item.product.name }}</div>
+                        <div class="item-details">
+                            পরিমাণ: {{ item.quantity }} × ৳{{ item.price|floatformat:2 }}
+                        </div>
+                    </div>
+                    <div>
+                        <strong>৳{{ item.get_total_price|floatformat:2 }}</strong>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Total -->
+            <div class="total">
+                মোট পরিমাণ: ৳{{ order.get_total_cost|floatformat:2 }}
+            </div>
+
+            <p>আমরা শীঘ্রই আপনার সাথে যোগাযোগ করব এবং আপনার অর্ডার ডেলিভারির ব্যবস্থা করব।</p>
+
+            <p>কোনো প্রশ্ন থাকলে আমাদের সাথে যোগাযোগ করুন।</p>
+
+            <p>ধন্যবাদ,<br>
+            <strong>বক্কর ফার্মেসি টিম</strong></p>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div><strong>বক্কর ফার্মেসি</strong></div>
+            <div class="contact-info">
+                <div>📍 সাতমাথা, বগুড়া, খান মার্কেট</div>
+                <div>📞 +৮৮০ ১৭৫০-১৭১৬৮৫</div>
+                <div>📧 abbokkor60123@gmail.com</div>
+                <div>🕐 সকাল ৮টা - রাত ১০টা (প্রতিদিন)</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,341 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ঔষধ ব্যবস্থাপনা - অ্যাডমিন প্যানেল{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-sidebar {
+        background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+        min-height: 100vh;
+    }
+    .sidebar-link {
+        color: #ecf0f1;
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 5px;
+        margin: 5px 15px;
+        transition: all 0.3s ease;
+    }
+    .sidebar-link:hover, .sidebar-link.active {
+        background-color: rgba(255,255,255,0.1);
+        color: #fff;
+        text-decoration: none;
+    }
+    .admin-card {
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 admin-sidebar">
+            <div class="p-3">
+                <h4 class="text-white text-center mb-4">
+                    <i class="fas fa-user-shield me-2"></i>
+                    অ্যাডমিন প্যানেল
+                </h4>
+                
+                <nav class="nav flex-column">
+                    <a href="{% url 'users:admin_dashboard' %}" class="sidebar-link">
+                        <i class="fas fa-tachometer-alt me-2"></i>ড্যাশবোর্ড
+                    </a>
+                    <a href="{% url 'users:admin_products' %}" class="sidebar-link active">
+                        <i class="fas fa-pills me-2"></i>ঔষধ ব্যবস্থাপনা
+                    </a>
+                    <a href="{% url 'users:admin_categories' %}" class="sidebar-link">
+                        <i class="fas fa-list me-2"></i>ক্যাটাগরি
+                    </a>
+                    <a href="{% url 'users:admin_orders' %}" class="sidebar-link">
+                        <i class="fas fa-shopping-bag me-2"></i>অর্ডার ব্যবস্থাপনা
+                    </a>
+                    <a href="{% url 'users:admin_users' %}" class="sidebar-link">
+                        <i class="fas fa-users me-2"></i>ব্যবহারকারী
+                    </a>
+                    <a href="{% url 'users:admin_reports' %}" class="sidebar-link">
+                        <i class="fas fa-chart-bar me-2"></i>রিপোর্ট
+                    </a>
+                    <hr class="text-white-50">
+                    <a href="{% url 'main:home' %}" class="sidebar-link">
+                        <i class="fas fa-globe me-2"></i>ওয়েবসাইট দেখুন
+                    </a>
+                    <a href="{% url 'users:logout' %}" class="sidebar-link text-danger">
+                        <i class="fas fa-sign-out-alt me-2"></i>লগআউট
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-1">ঔষধ ব্যবস্থাপনা</h2>
+                        <p class="text-muted">সব ঔষধের তালিকা ও পরিচালনা</p>
+                    </div>
+                    <a href="{% url 'users:admin_add_product' %}" class="btn btn-success">
+                        <i class="fas fa-plus me-2"></i>নতুন ঔষধ যোগ করুন
+                    </a>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="card admin-card mb-4">
+                    <div class="card-body">
+                        <form method="GET" class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">ঔষধ খুঁজুন</label>
+                                <input type="text" class="form-control" name="q" value="{{ query }}" 
+                                       placeholder="নাম, ব্র্যান্ড বা SKU লিখুন...">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">ক্যাটাগরি</label>
+                                <select class="form-select" name="category">
+                                    <option value="">সব ক্যাটাগরি</option>
+                                    {% for category in categories %}
+                                        <option value="{{ category.id }}" {% if category_filter == category.id|stringformat:"s" %}selected{% endif %}>
+                                            {{ category.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">স্ট্যাটাস</label>
+                                <select class="form-select" name="status">
+                                    <option value="">সব স্ট্যাটাস</option>
+                                    <option value="active" {% if status_filter == 'active' %}selected{% endif %}>সক্রিয়</option>
+                                    <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>নিষ্ক্রিয়</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary me-2">
+                                    <i class="fas fa-search me-1"></i>খুঁজুন
+                                </button>
+                                <a href="{% url 'users:admin_products' %}" class="btn btn-secondary">
+                                    <i class="fas fa-refresh"></i>
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Products Table -->
+                <div class="card admin-card">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">ঔষধের তালিকা ({{ page_obj.paginator.count }} টি)</h5>
+                        <div class="d-flex gap-2">
+                            <form method="post" action="{% url 'users:admin_bulk_actions' %}" id="bulk-form" class="d-flex gap-2">
+                                {% csrf_token %}
+                                <select name="action" class="form-select form-select-sm" style="width: auto;">
+                                    <option value="">বাল্ক অ্যাকশন</option>
+                                    <option value="activate">সক্রিয় করুন</option>
+                                    <option value="deactivate">নিষ্ক্রিয় করুন</option>
+                                    <option value="featured">ফিচার্ড করুন</option>
+                                    <option value="unfeatured">আনফিচার্ড করুন</option>
+                                    <option value="delete">মুছে ফেলুন</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary" disabled id="bulk-submit">
+                                    <i class="fas fa-check me-1"></i>প্রয়োগ করুন
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if page_obj %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>
+                                            <input type="checkbox" class="form-check-input" id="select-all">
+                                        </th>
+                                        <th>ছবি</th>
+                                        <th>নাম</th>
+                                        <th>ক্যাটাগরি</th>
+                                        <th>ব্র্যান্ড</th>
+                                        <th>মূল্য</th>
+                                        <th>স্টক</th>
+                                        <th>স্ট্যাটাস</th>
+                                        <th>অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for product in page_obj %}
+                                    <tr>
+                                        <td>
+                                            <input type="checkbox" class="form-check-input product-checkbox" 
+                                                   name="selected_items" value="{{ product.id }}">
+                                        </td>
+                                        <td>
+                                            {% if product.image %}
+                                                <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                                                     class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                                     style="width: 50px; height: 50px;">
+                                                    <i class="fas fa-pills text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>{{ product.name }}</strong>
+                                                <br><small class="text-muted">SKU: {{ product.sku }}</small>
+                                                {% if product.featured %}
+                                                    <br><span class="badge bg-warning">ফিচার্ড</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>{{ product.category.name }}</td>
+                                        <td>{{ product.brand|default:"-" }}</td>
+                                        <td>
+                                            <strong>৳{{ product.price }}</strong>
+                                            {% if product.discount_percentage > 0 %}
+                                                <br><small class="text-success">{{ product.discount_percentage }}% ছাড়</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge {% if product.stock_quantity <= 10 %}bg-danger{% elif product.stock_quantity <= 50 %}bg-warning{% else %}bg-success{% endif %}">
+                                                {{ product.stock_quantity }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if product.status == 'active' %}
+                                                <span class="badge bg-success">সক্রিয়</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">নিষ্ক্রিয়</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{% url 'products:product_detail' product.slug %}" 
+                                                   class="btn btn-outline-info" target="_blank">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{% url 'users:admin_edit_product' product.id %}" 
+                                                   class="btn btn-outline-primary">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'users:admin_delete_product' product.id %}" 
+                                                   class="btn btn-outline-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if page_obj.has_other_pages %}
+                        <div class="card-footer">
+                            <nav aria-label="Page navigation">
+                                <ul class="pagination justify-content-center mb-0">
+                                    {% if page_obj.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">প্রথম</a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">পূর্ববর্তী</a>
+                                        </li>
+                                    {% endif %}
+
+                                    <li class="page-item active">
+                                        <span class="page-link">
+                                            পৃষ্ঠা {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                                        </span>
+                                    </li>
+
+                                    {% if page_obj.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">পরবর্তী</a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">শেষ</a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                        {% endif %}
+
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-pills text-muted" style="font-size: 3rem;"></i>
+                            <h5 class="mt-3 text-muted">কোন ঔষধ পাওয়া যায়নি</h5>
+                            <p class="text-muted">আপনার অনুসন্ধান পরিবর্তন করে আবার চেষ্টা করুন।</p>
+                            <a href="{% url 'users:admin_add_product' %}" class="btn btn-success">
+                                <i class="fas fa-plus me-2"></i>প্রথম ঔষধ যোগ করুন
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Bulk actions functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAll = document.getElementById('select-all');
+    const checkboxes = document.querySelectorAll('.product-checkbox');
+    const bulkSubmit = document.getElementById('bulk-submit');
+    const actionSelect = document.querySelector('select[name="action"]');
+
+    // Select all functionality
+    selectAll.addEventListener('change', function() {
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+        updateBulkSubmit();
+    });
+
+    // Individual checkbox change
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            updateSelectAll();
+            updateBulkSubmit();
+        });
+    });
+
+    // Action select change
+    actionSelect.addEventListener('change', updateBulkSubmit);
+
+    function updateSelectAll() {
+        const checkedCount = document.querySelectorAll('.product-checkbox:checked').length;
+        selectAll.checked = checkedCount === checkboxes.length;
+        selectAll.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+    }
+
+    function updateBulkSubmit() {
+        const checkedCount = document.querySelectorAll('.product-checkbox:checked').length;
+        const hasAction = actionSelect.value !== '';
+        bulkSubmit.disabled = checkedCount === 0 || !hasAction;
+    }
+
+    // Form submission with confirmation
+    document.getElementById('bulk-form').addEventListener('submit', function(e) {
+        const action = actionSelect.value;
+        const checkedCount = document.querySelectorAll('.product-checkbox:checked').length;
+        
+        if (action === 'delete') {
+            if (!confirm(`আপনি কি নিশ্চিত যে ${checkedCount} টি পণ্য মুছে ফেলতে চান?`)) {
+                e.preventDefault();
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

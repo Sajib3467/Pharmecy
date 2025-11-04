@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}রেজিস্টার - বক্কর ফার্মেসি{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <h2 class="card-title text-primary">নতুন অ্যাকাউন্ট তৈরি করুন</h2>
+                        <p class="text-muted">বক্কর ফার্মেসিতে আপনাকে স্বাগতম</p>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ user_form.first_name.id_for_label }}" class="form-label">
+                                        <i class="fas fa-user me-2"></i>নামের প্রথম অংশ *
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control {% if user_form.first_name.errors %}is-invalid{% endif %}" 
+                                           id="{{ user_form.first_name.id_for_label }}" 
+                                           name="{{ user_form.first_name.name }}" 
+                                           value="{{ user_form.first_name.value|default_if_none:'' }}"
+                                           placeholder="যেমন: মোহাম্মদ"
+                                           required>
+                                    {% if user_form.first_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in user_form.first_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ user_form.last_name.id_for_label }}" class="form-label">
+                                        <i class="fas fa-user me-2"></i>নামের শেষ অংশ *
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control {% if user_form.last_name.errors %}is-invalid{% endif %}" 
+                                           id="{{ user_form.last_name.id_for_label }}" 
+                                           name="{{ user_form.last_name.name }}" 
+                                           value="{{ user_form.last_name.value|default_if_none:'' }}"
+                                           placeholder="যেমন: রহমান"
+                                           required>
+                                    {% if user_form.last_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in user_form.last_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ user_form.username.id_for_label }}" class="form-label">
+                                <i class="fas fa-at me-2"></i>ব্যবহারকারীর নাম *
+                            </label>
+                            <input type="text" 
+                                   class="form-control {% if user_form.username.errors %}is-invalid{% endif %}" 
+                                   id="{{ user_form.username.id_for_label }}" 
+                                   name="{{ user_form.username.name }}" 
+                                   value="{{ user_form.username.value|default_if_none:'' }}"
+                                   placeholder="যেমন: rahman123"
+                                   required>
+                            <div class="form-text">শুধুমাত্র অক্ষর, সংখ্যা এবং @/./+/-/_ ব্যবহার করুন</div>
+                            {% if user_form.username.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in user_form.username.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ user_form.email.id_for_label }}" class="form-label">
+                                <i class="fas fa-envelope me-2"></i>ইমেইল ঠিকানা *
+                            </label>
+                            <input type="email" 
+                                   class="form-control {% if user_form.email.errors %}is-invalid{% endif %}" 
+                                   id="{{ user_form.email.id_for_label }}" 
+                                   name="{{ user_form.email.name }}" 
+                                   value="{{ user_form.email.value|default_if_none:'' }}"
+                                   placeholder="যেমন: rahman@example.com"
+                                   required>
+                            {% if user_form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in user_form.email.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ user_form.password1.id_for_label }}" class="form-label">
+                                        <i class="fas fa-lock me-2"></i>পাসওয়ার্ড *
+                                    </label>
+                                    <div class="position-relative">
+                                        <input type="password" 
+                                               class="form-control {% if user_form.password1.errors %}is-invalid{% endif %}" 
+                                               id="{{ user_form.password1.id_for_label }}" 
+                                               name="{{ user_form.password1.name }}"
+                                               placeholder="নিরাপদ পাসওয়ার্ড তৈরি করুন"
+                                               required>
+                                        <button type="button" class="btn btn-link position-absolute end-0 top-50 translate-middle-y me-2" 
+                                                onclick="togglePassword('{{ user_form.password1.id_for_label }}', 'togglePassword1Icon')" 
+                                                style="text-decoration: none;">
+                                            <i class="fas fa-eye" id="togglePassword1Icon"></i>
+                                        </button>
+                                    </div>
+                                    {% if user_form.password1.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in user_form.password1.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ user_form.password2.id_for_label }}" class="form-label">
+                                        <i class="fas fa-lock me-2"></i>পাসওয়ার্ড নিশ্চিত করুন *
+                                    </label>
+                                    <div class="position-relative">
+                                        <input type="password" 
+                                               class="form-control {% if user_form.password2.errors %}is-invalid{% endif %}" 
+                                               id="{{ user_form.password2.id_for_label }}" 
+                                               name="{{ user_form.password2.name }}"
+                                               placeholder="আবার পাসওয়ার্ড লিখুন"
+                                               required>
+                                        <button type="button" class="btn btn-link position-absolute end-0 top-50 translate-middle-y me-2" 
+                                                onclick="togglePassword('{{ user_form.password2.id_for_label }}', 'togglePassword2Icon')" 
+                                                style="text-decoration: none;">
+                                            <i class="fas fa-eye" id="togglePassword2Icon"></i>
+                                        </button>
+                                    </div>
+                                    {% if user_form.password2.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in user_form.password2.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Profile Information -->
+                        <hr class="my-4">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-user-circle me-2"></i>ব্যক্তিগত তথ্য
+                        </h6>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ profile_form.phone.id_for_label }}" class="form-label">
+                                        <i class="fas fa-phone me-2"></i>ফোন নম্বর *
+                                    </label>
+                                    <input type="tel" 
+                                           class="form-control {% if profile_form.phone.errors %}is-invalid{% endif %}" 
+                                           id="{{ profile_form.phone.id_for_label }}" 
+                                           name="{{ profile_form.phone.name }}" 
+                                           value="{{ profile_form.phone.value|default_if_none:'' }}"
+                                           placeholder="যেমন: ০১৭১২৩৪৫৬৭৮"
+                                           required>
+                                    {% if profile_form.phone.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in profile_form.phone.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ profile_form.date_of_birth.id_for_label }}" class="form-label">
+                                        <i class="fas fa-birthday-cake me-2"></i>জন্মতারিখ
+                                    </label>
+                                    <input type="date" 
+                                           class="form-control {% if profile_form.date_of_birth.errors %}is-invalid{% endif %}" 
+                                           id="{{ profile_form.date_of_birth.id_for_label }}" 
+                                           name="{{ profile_form.date_of_birth.name }}" 
+                                           value="{{ profile_form.date_of_birth.value|default_if_none:'' }}">
+                                    {% if profile_form.date_of_birth.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in profile_form.date_of_birth.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ profile_form.address.id_for_label }}" class="form-label">
+                                <i class="fas fa-home me-2"></i>ঠিকানা *
+                            </label>
+                            <textarea class="form-control {% if profile_form.address.errors %}is-invalid{% endif %}" 
+                                      id="{{ profile_form.address.id_for_label }}" 
+                                      name="{{ profile_form.address.name }}" 
+                                      rows="3" 
+                                      placeholder="আপনার সম্পূর্ণ ঠিকানা লিখুন"
+                                      required>{{ profile_form.address.value|default_if_none:'' }}</textarea>
+                            {% if profile_form.address.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in profile_form.address.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="agreeTerms" required>
+                                <label class="form-check-label" for="agreeTerms">
+                                    আমি <a href="#" class="text-primary">শর্তাবলী ও নীতিমালা</a> সম্মত আছি *
+                                </label>
+                                <div class="invalid-feedback">
+                                    শর্তাবলীতে সম্মতি দিতে হবে
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Display all form errors -->
+                        {% if user_form.errors %}
+                            <div class="alert alert-danger">
+                                <h6>ব্যবহারকারী তথ্যে ত্রুটি:</h6>
+                                {% for field, errors in user_form.errors.items %}
+                                    <strong>{{ field }}:</strong>
+                                    {% for error in errors %}
+                                        {{ error }}<br>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        {% if profile_form.errors %}
+                            <div class="alert alert-danger">
+                                <h6>প্রোফাইল তথ্যে ত্রুটি:</h6>
+                                {% for field, errors in profile_form.errors.items %}
+                                    <strong>{{ field }}:</strong>
+                                    {% for error in errors %}
+                                        {{ error }}<br>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                            <i class="fas fa-user-plus me-2"></i>অ্যাকাউন্ট তৈরি করুন
+                        </button>
+                    </form>
+
+                    <div class="text-center">
+                        <p class="text-muted">
+                            ইতিমধ্যে অ্যাকাউন্ট আছে? 
+                            <a href="{% url 'users:login' %}" class="text-primary text-decoration-none fw-bold">
+                                এখানে লগইন করুন
+                            </a>
+                        </p>
+                        <div class="alert alert-info mt-3">
+                            <small>
+                                <i class="fas fa-info-circle me-1"></i>
+                                রেজিস্ট্রেশনের পর আপনাকে লগইন পেজে পাঠানো হবে। 
+                                তারপর আপনার username/email ও password দিয়ে লগইন করুন।
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(fieldId, iconId) {
+    const passwordField = document.getElementById(fieldId);
+    const toggleIcon = document.getElementById(iconId);
+    
+    if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        toggleIcon.classList.remove('fa-eye');
+        toggleIcon.classList.add('fa-eye-slash');
+    } else {
+        passwordField.type = 'password';
+        toggleIcon.classList.remove('fa-eye-slash');
+        toggleIcon.classList.add('fa-eye');
+    }
+}
+
+// Bootstrap form validation
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+
+{% endblock %}

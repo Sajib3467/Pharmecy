@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}বক্কর ফার্মেসি - আপনার বিশ্বস্ত স্বাস্থ্য সেবা প্রদানকারী{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kalpurush:wght@400;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    {% load static %}
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=4.0">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top shadow">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'main:home' %}">
+                <i class="fas fa-pills me-2 text-warning"></i>
+                <span class="brand-text">বক্কর ফার্মেসি</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main:home' %}">
+                            <i class="fas fa-home me-1"></i>হোম
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'products:product_list' %}">
+                            <i class="fas fa-pills me-1"></i>ঔষধ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main:about' %}">
+                            <i class="fas fa-info-circle me-1"></i>আমাদের সম্পর্কে
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main:contact' %}">
+                            <i class="fas fa-phone me-1"></i>যোগাযোগ
+                        </a>
+                    </li>
+                </ul>
+                
+                <!-- Search Form -->
+                <form class="d-flex me-3" method="GET" action="{% url 'main:search' %}">
+                    <input class="form-control me-2" type="search" name="q" placeholder="ঔষধ খুঁজুন..." 
+                           value="{{ request.GET.q }}" style="width: 250px;">
+                    <button class="btn btn-warning" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+                
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" href="{% url 'orders:cart_detail' %}">
+                                <i class="fas fa-shopping-cart"></i>
+                                {% if user.cart.total_items %}
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                        {{ user.cart.total_items }}
+                                    </span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" 
+                               data-bs-toggle="dropdown">
+                                <i class="fas fa-user me-1"></i>{{ user.first_name|default:user.username }}
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'users:profile' %}">
+                                    <i class="fas fa-user me-2"></i>প্রোফাইল
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'orders:my_orders' %}">
+                                    <i class="fas fa-list me-2"></i>আমার অর্ডার
+                                </a></li>
+                                {% if user.is_staff or user.is_superuser %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'users:admin_dashboard' %}">
+                                    <i class="fas fa-tachometer-alt me-2"></i>অ্যাডমিন ড্যাশবোর্ড
+                                </a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'users:logout' %}">
+                                    <i class="fas fa-sign-out-alt me-2"></i>লগআউট
+                                </a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'users:login' %}">
+                                <i class="fas fa-sign-in-alt me-1"></i>লগইন
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'users:register' %}">
+                                <i class="fas fa-user-plus me-1"></i>নিবন্ধন
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main style="margin-top: 76px;">
+        <!-- Messages -->
+        {% if messages %}
+            <div class="container mt-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-5 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-pills me-2 text-warning"></i>বক্কর ফার্মেসি
+                    </h5>
+                    <p>আমরা ২০২০ সাল থেকে মানসম্পন্ন ঔষধ এবং বিশেষজ্ঞ পরামর্শ প্রদান করে আসছি। আপনার স্বাস্থ্য এবং সুস্থতা আমাদের অগ্রাধিকার।</p>
+                    <div class="d-flex">
+                        <a href="#" class="text-light me-3"><i class="fab fa-facebook fa-lg"></i></a>
+                        <a href="#" class="text-light me-3"><i class="fab fa-whatsapp fa-lg"></i></a>
+                        <a href="#" class="text-light me-3"><i class="fab fa-youtube fa-lg"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-instagram fa-lg"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h6 class="fw-bold mb-3">দ্রুত লিংক</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'main:home' %}" class="text-light text-decoration-none">হোম</a></li>
+                        <li><a href="{% url 'products:product_list' %}" class="text-light text-decoration-none">ঔষধ</a></li>
+                        <li><a href="{% url 'main:about' %}" class="text-light text-decoration-none">আমাদের সম্পর্কে</a></li>
+                        <li><a href="{% url 'main:contact' %}" class="text-light text-decoration-none">যোগাযোগ</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="fw-bold mb-3">আমাদের সেবা</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-prescription-bottle me-2"></i>প্রেসক্রিপশন ঔষধ</li>
+                        <li><i class="fas fa-pills me-2"></i>সাধারণ ঔষধ</li>
+                        <li><i class="fas fa-truck me-2"></i>ঘরে ডেলিভারি</li>
+                        <li><i class="fas fa-phone me-2"></i>ফোনে পরামর্শ</li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="fw-bold mb-3">যোগাযোগের তথ্য</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-map-marker-alt me-2 text-warning"></i>সাতমাথা, বগুড়া, খান মার্কেট</li>
+                        <li><i class="fas fa-phone me-2 text-success"></i><a href="tel:+8801750171685" class="text-light text-decoration-none">+৮৮০ ১৭৫০-১৭১৬৮৫</a></li>
+                        <li><i class="fas fa-envelope me-2 text-info"></i><a href="mailto:abbokkor60123@gmail.com" class="text-light text-decoration-none">abbokkor60123@gmail.com</a></li>
+                        <li><i class="fas fa-clock me-2 text-warning"></i>সকাল ৮টা - রাত ১০টা (প্রতিদিন)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; ২০২৪ বক্কর ফার্মেসি। সকল অধিকার সংরক্ষিত।</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-light text-decoration-none me-3">গোপনীয়তা নীতি</a>
+                    <a href="#" class="text-light text-decoration-none">ব্যবহারের শর্তাবলী</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Emergency Hotline Float Button -->
+    <div class="emergency-float">
+        <a href="tel:+8801750171685" class="btn btn-danger rounded-circle p-3 shadow-lg" 
+           data-bs-toggle="tooltip" data-bs-placement="left" title="জরুরি হটলাইন">
+            <i class="fas fa-phone fa-lg"></i>
+        </a>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{% static 'js/script.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

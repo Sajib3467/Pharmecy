@@ -1,0 +1,431 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ওষুধের তালিকা - বক্কর ফার্মেসি{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-card {
+        transition: all 0.3s ease;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        overflow: hidden;
+        height: 100%;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        border-color: #2c5282;
+    }
+    
+    .product-image {
+        height: 200px;
+        background: linear-gradient(135deg, #f7fafc 0%, #e2e8f0 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .product-image i {
+        font-size: 3rem;
+        color: #2c5282;
+        opacity: 0.6;
+    }
+    
+    .product-info {
+        padding: 1rem;
+    }
+    
+    .product-name {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+    
+    .product-brand {
+        color: #718096;
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .product-price {
+        margin-bottom: 0.75rem;
+    }
+    
+    .price-original {
+        color: #2c5282;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .price-discount {
+        color: #e53e3e;
+        text-decoration: line-through;
+        font-size: 0.9rem;
+        margin-left: 0.5rem;
+    }
+    
+    .discount-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+        color: white;
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .prescription-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        color: white;
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .stock-status {
+        font-size: 0.8rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .in-stock {
+        color: #38a169;
+    }
+    
+    .low-stock {
+        color: #ed8936;
+    }
+    
+    .out-of-stock {
+        color: #e53e3e;
+    }
+    
+    .btn-add-cart {
+        background: linear-gradient(135deg, #2c5282 0%, #2a4365 100%);
+        border: none;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .btn-add-cart:hover {
+        background: linear-gradient(135deg, #2a4365 0%, #1a365d 100%);
+        transform: translateY(-1px);
+        color: white;
+    }
+    
+    .filters-section {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .category-filter {
+        margin-bottom: 1rem;
+    }
+    
+    .category-btn {
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        color: #4a5568;
+        padding: 0.5rem 1rem;
+        margin: 0.25rem;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .category-btn:hover,
+    .category-btn.active {
+        background: #2c5282;
+        border-color: #2c5282;
+        color: white;
+    }
+    
+    .search-box {
+        border-radius: 25px;
+        border: 2px solid #e2e8f0;
+        padding: 0.75rem 1.25rem;
+        transition: all 0.3s ease;
+    }
+    
+    .search-box:focus {
+        border-color: #2c5282;
+        box-shadow: 0 0 0 3px rgba(44, 82, 130, 0.1);
+    }
+    
+    .sort-dropdown {
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        padding: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="text-center mb-4">
+        <h1 class="display-6 fw-bold text-primary mb-2">
+            <i class="fas fa-pills me-2"></i>ওষুধের তালিকা
+        </h1>
+        <p class="lead text-muted">আমাদের সকল ওষুধ দেখুন এবং প্রয়োজনীয় ওষুধ খুঁজে নিন</p>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+        <form method="GET" id="filterForm">
+            <div class="row">
+                <!-- Search -->
+                <div class="col-md-4 mb-3">
+                    <div class="input-group">
+                        <input type="text" 
+                               class="form-control search-box" 
+                               placeholder="ওষুধের নাম বা ব্র্যান্ড খুঁজুন..." 
+                               name="search" 
+                               value="{{ request.GET.search }}"
+                               id="searchInput">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="col-md-4 mb-3">
+                    <select name="category" class="form-select sort-dropdown" id="categorySelect">
+                        <option value="">সকল বিভাগ</option>
+                        {% for category in categories %}
+                            <option value="{{ category.slug }}" 
+                                    {% if request.GET.category == category.slug %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Sort Options -->
+                <div class="col-md-4 mb-3">
+                    <select name="sort" class="form-select sort-dropdown" id="sortSelect">
+                        <option value="">সাজান</option>
+                        <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>নাম অনুসারে (ক-য)</option>
+                        <option value="-name" {% if request.GET.sort == '-name' %}selected{% endif %}>নাম অনুসারে (য-ক)</option>
+                        <option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>দাম (কম-বেশি)</option>
+                        <option value="-price" {% if request.GET.sort == '-price' %}selected{% endif %}>দাম (বেশি-কম)</option>
+                        <option value="-created_at" {% if request.GET.sort == '-created_at' %}selected{% endif %}>নতুন আগে</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Category Quick Filters -->
+            <div class="category-filter">
+                <a href="?{{ request.GET.urlencode }}&category=" 
+                   class="btn category-btn {% if not request.GET.category %}active{% endif %}">
+                    সকল বিভাগ
+                </a>
+                {% for category in categories %}
+                    <a href="?{{ request.GET.urlencode }}&category={{ category.slug }}" 
+                       class="btn category-btn {% if request.GET.category == category.slug %}active{% endif %}">
+                        <i class="{{ category.icon }} me-1"></i>{{ category.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Info -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <p class="mb-0 text-muted">
+                মোট {{ products.count }} টি ওষুধ পাওয়া গেছে
+                {% if request.GET.search %}
+                    "{{ request.GET.search }}" এর জন্য
+                {% endif %}
+                {% if request.GET.category %}
+                    {{ category_filter.name }} বিভাগে
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="row">
+        {% for product in products %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="card product-card h-100">
+                    <div class="product-image">
+                        <!-- Discount Badge -->
+                        {% if product.discount_percentage > 0 %}
+                            <div class="discount-badge">
+                                -{{ product.discount_percentage|floatformat:0 }}%
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Prescription Badge -->
+                        {% if product.prescription_required %}
+                            <div class="prescription-badge">
+                                <i class="fas fa-prescription-bottle-alt me-1"></i>প্রেসক্রিপশন
+                            </div>
+                        {% endif %}
+                        
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid">
+                        {% else %}
+                            <i class="fas fa-pills"></i>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-body product-info d-flex flex-column">
+                        <h6 class="product-name">{{ product.name }}</h6>
+                        
+                        <p class="product-brand mb-2">
+                            <i class="fas fa-industry me-1"></i>{{ product.brand }}
+                        </p>
+                        
+                        <div class="product-price">
+                            {% if product.discount_percentage > 0 %}
+                                <span class="price-original">৳{{ product.discounted_price|floatformat:2 }}</span>
+                                <span class="price-discount">৳{{ product.price }}</span>
+                            {% else %}
+                                <span class="price-original">৳{{ product.price }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Stock Status -->
+                        <div class="stock-status">
+                            {% if product.stock_quantity > 10 %}
+                                <span class="in-stock">
+                                    <i class="fas fa-check-circle me-1"></i>স্টকে আছে
+                                </span>
+                            {% elif product.stock_quantity > 0 %}
+                                <span class="low-stock">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>কম স্টক ({{ product.stock_quantity }}টি বাকি)
+                                </span>
+                            {% else %}
+                                <span class="out-of-stock">
+                                    <i class="fas fa-times-circle me-1"></i>স্টক শেষ
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mt-auto">
+                            <a href="{% url 'products:product_detail' product.slug %}" 
+                               class="btn btn-outline-primary btn-sm w-100 mb-2">
+                                <i class="fas fa-eye me-1"></i>বিস্তারিত
+                            </a>
+                            
+                            {% if product.stock_quantity > 0 %}
+                                <form method="POST" action="{% url 'orders:add_to_cart' product.id %}" class="d-inline w-100" style="margin: 0;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn btn-add-cart add-to-cart-btn">
+                                        <i class="fas fa-shopping-cart me-1"></i>কার্টে যোগ করুন
+                                    </button>
+                                </form>
+                            {% else %}
+                                <button class="btn btn-secondary w-100" disabled>
+                                    <i class="fas fa-ban me-1"></i>স্টক নেই
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">কোন ওষুধ পাওয়া যায়নি</h4>
+                    <p class="text-muted">অনুগ্রহ করে অন্য শব্দ দিয়ে খোঁজ করুন বা ফিল্টার পরিবর্তন করুন।</p>
+                    <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+                        <i class="fas fa-refresh me-1"></i>সকল ওষুধ দেখুন
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+        <nav aria-label="Products pagination" class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{{ request.GET.urlencode }}&page=1">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.paginator.num_pages }}">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-submit form on filter changes
+    document.getElementById('categorySelect').addEventListener('change', function() {
+        document.getElementById('filterForm').submit();
+    });
+    
+    document.getElementById('sortSelect').addEventListener('change', function() {
+        document.getElementById('filterForm').submit();
+    });
+    
+
+    
+    // Enhanced search with Enter key support
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('filterForm').submit();
+        }
+    });
+</script>
+{% endblock %}

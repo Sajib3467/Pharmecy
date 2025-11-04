@@ -1,0 +1,371 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}অর্ডার #{{ order.order_number }} - বক্কর ফার্মেসি{% endblock %}
+
+{% block extra_css %}
+<style>
+    .order-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+    }
+    .info-card {
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    .info-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .status-timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+    .status-timeline::before {
+        content: '';
+        position: absolute;
+        left: 0.5rem;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #dee2e6;
+    }
+    .timeline-item {
+        position: relative;
+        padding-bottom: 2rem;
+    }
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -0.5rem;
+        top: 0.5rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        border: 2px solid #dee2e6;
+        background: white;
+    }
+    .timeline-item.active::before {
+        background: #0d6efd;
+        border-color: #0d6efd;
+    }
+    .timeline-item.completed::before {
+        background: #198754;
+        border-color: #198754;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="order-header text-white rounded-4 p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <div>
+                        <h1 class="h2 mb-2">
+                            <i class="fas fa-receipt me-3"></i>অর্ডার #{{ order.order_number }}
+                        </h1>
+                        <p class="lead mb-0">
+                            <i class="fas fa-calendar me-2"></i>
+                            {{ order.created_at|date:"d M Y, g:i A" }}
+                        </p>
+                    </div>
+                    <div class="text-end">
+                        {% if order.status == 'pending' %}
+                            <span class="badge bg-warning text-dark fs-6 px-3 py-2">
+                                <i class="fas fa-clock me-1"></i>অপেক্ষমান
+                            </span>
+                        {% elif order.status == 'processing' %}
+                            <span class="badge bg-info fs-6 px-3 py-2">
+                                <i class="fas fa-cog me-1"></i>প্রক্রিয়াধীন
+                            </span>
+                        {% elif order.status == 'shipped' %}
+                            <span class="badge bg-primary fs-6 px-3 py-2">
+                                <i class="fas fa-shipping-fast me-1"></i>পাঠানো হয়েছে
+                            </span>
+                        {% elif order.status == 'delivered' %}
+                            <span class="badge bg-success fs-6 px-3 py-2">
+                                <i class="fas fa-check-circle me-1"></i>ডেলিভার হয়েছে
+                            </span>
+                        {% elif order.status == 'cancelled' %}
+                            <span class="badge bg-danger fs-6 px-3 py-2">
+                                <i class="fas fa-times-circle me-1"></i>বাতিল
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Order Items -->
+        <div class="col-lg-8 mb-4">
+            <div class="card info-card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-pills me-2 text-primary"></i>অর্ডারের পণ্যসমূহ
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>পণ্য</th>
+                                    <th class="text-center">দাম</th>
+                                    <th class="text-center">পরিমাণ</th>
+                                    <th class="text-end">মোট</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if item.product.image %}
+                                                <img src="{{ item.product.image.url }}" 
+                                                     alt="{{ item.product.name }}" 
+                                                     class="rounded me-3" 
+                                                     style="width: 50px; height: 50px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                                     style="width: 50px; height: 50px;">
+                                                    <i class="fas fa-pills text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-1">{{ item.product.name }}</h6>
+                                                <small class="text-muted">{{ item.product.brand|default:"" }}</small>
+                                                {% if item.product.prescription_required %}
+                                                    <span class="badge bg-warning text-dark ms-2">
+                                                        <i class="fas fa-prescription me-1"></i>প্রেসক্রিপশন
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        ৳{{ item.price }}
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <span class="badge bg-secondary">{{ item.quantity }}</span>
+                                    </td>
+                                    <td class="text-end align-middle fw-bold">
+                                        ৳{{ item.get_cost }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="bg-light">
+                                <tr>
+                                    <th colspan="3" class="text-end">মোট পরিমাণ:</th>
+                                    <th class="text-end text-primary fs-5">৳{{ order.get_total_cost }}</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Information -->
+        <div class="col-lg-4">
+            <!-- Order Status Timeline -->
+            <div class="card info-card mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-route me-2 text-primary"></i>অর্ডার ট্র্যাকিং
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="status-timeline">
+                        <div class="timeline-item {% if order.status != 'cancelled' %}completed{% endif %}">
+                            <h6 class="mb-1">অর্ডার প্রাপ্ত</h6>
+                            <small class="text-muted">{{ order.created_at|date:"d M Y, g:i A" }}</small>
+                        </div>
+                        
+                        <div class="timeline-item {% if order.status in 'processing,shipped,delivered' %}completed{% elif order.status == 'processing' %}active{% endif %}">
+                            <h6 class="mb-1">প্রক্রিয়াধীন</h6>
+                            <small class="text-muted">অর্ডার প্রস্তুত করা হচ্ছে</small>
+                        </div>
+                        
+                        <div class="timeline-item {% if order.status in 'shipped,delivered' %}completed{% elif order.status == 'shipped' %}active{% endif %}">
+                            <h6 class="mb-1">পাঠানো হয়েছে</h6>
+                            <small class="text-muted">ডেলিভারির পথে</small>
+                        </div>
+                        
+                        <div class="timeline-item {% if order.status == 'delivered' %}completed active{% endif %}">
+                            <h6 class="mb-1">ডেলিভার সম্পন্ন</h6>
+                            <small class="text-muted">
+                                {% if order.status == 'delivered' %}
+                                    সফলভাবে ডেলিভার হয়েছে
+                                {% else %}
+                                    ডেলিভারির অপেক্ষায়
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping Information -->
+            <div class="card info-card mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-truck me-2 text-primary"></i>ডেলিভারি তথ্য
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>গ্রাহক:</strong>
+                        <p class="mb-1">{{ order.user.get_full_name|default:order.user.username }}</p>
+                        <small class="text-muted">{{ order.user.email }}</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>ডেলিভারি ঠিকানা:</strong>
+                        <p class="mb-0">{{ order.shipping_address }}</p>
+                    </div>
+                    
+                    {% if order.user.profile.phone %}
+                    <div class="mb-3">
+                        <strong>ফোন নম্বর:</strong>
+                        <p class="mb-0">{{ order.user.profile.phone }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Payment Information -->
+            <div class="card info-card">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-credit-card me-2 text-primary"></i>পেমেন্ট তথ্য
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>পেমেন্ট পদ্ধতি:</span>
+                        <strong>ক্যাশ অন ডেলিভারি</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>পেমেন্ট স্ট্যাটাস:</span>
+                        <span class="badge bg-warning text-dark">অপেক্ষমান</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>মোট পরিমাণ:</strong>
+                        <strong class="text-primary">৳{{ order.get_total_cost }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="{% url 'orders:my_orders' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>সব অর্ডার
+                </a>
+                
+                {% if order.status == 'pending' %}
+                <button class="btn btn-outline-danger" onclick="cancelOrder('{{ order.order_number }}')">
+                    <i class="fas fa-times me-2"></i>অর্ডার বাতিল করুন
+                </button>
+                {% endif %}
+                
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+                    <i class="fas fa-shopping-cart me-2"></i>আরো কিনাকাটা
+                </a>
+                
+                <button class="btn btn-outline-info" onclick="window.print()">
+                    <i class="fas fa-print me-2"></i>প্রিন্ট করুন
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Prescription Notice -->
+{% regroup order.items.all by product.prescription_required as prescription_groups %}
+{% for group in prescription_groups %}
+    {% if group.grouper %}
+        <div class="container mt-4">
+            <div class="alert alert-warning">
+                <h6 class="alert-heading">
+                    <i class="fas fa-prescription me-2"></i>প্রেসক্রিপশন প্রয়োজন
+                </h6>
+                <p class="mb-2">
+                    আপনার অর্ডারে এমন ওষুধ রয়েছে যার জন্য ডাক্তারের প্রেসক্রিপশন প্রয়োজন। 
+                    নিম্নোক্ত উপায়ে প্রেসক্রিপশন জমা দিন:
+                </p>
+                <ul class="mb-0">
+                    <li>হোয়াটসঅ্যাপ: +৮৮০ ১৭৫০-১৭১৬৮৫</li>
+                    <li>ইমেইল: sajib35671@gmail.com</li>
+                    <li>সরাসরি ডেলিভারি ম্যানের কাছে</li>
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function cancelOrder(orderNumber) {
+    if (confirm('আপনি কি নিশ্চিত যে এই অর্ডারটি বাতিল করতে চান?')) {
+        fetch(`/orders/cancel/${orderNumber}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('অর্ডার বাতিল করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('অর্ডার বাতিল করতে সমস্যা হয়েছে।');
+        });
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Print styles
+const printStyles = `
+<style>
+@media print {
+    .btn, .alert { display: none !important; }
+    .card { border: 1px solid #ddd !important; box-shadow: none !important; }
+    .order-header { background: #0d6efd !important; }
+}
+</style>
+`;
+document.head.insertAdjacentHTML('beforeend', printStyles);
+</script>
+{% endblock %}

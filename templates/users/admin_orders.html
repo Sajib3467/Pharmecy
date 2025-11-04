@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}অর্ডার ব্যবস্থাপনা - অ্যাডমিন প্যানেল{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-sidebar {
+        background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+        min-height: 100vh;
+    }
+    .sidebar-link {
+        color: #ecf0f1;
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 5px;
+        margin: 5px 15px;
+        transition: all 0.3s ease;
+    }
+    .sidebar-link:hover, .sidebar-link.active {
+        background-color: rgba(255,255,255,0.1);
+        color: #fff;
+        text-decoration: none;
+    }
+    .admin-card {
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 admin-sidebar">
+            <div class="p-3">
+                <h4 class="text-white text-center mb-4">
+                    <i class="fas fa-user-shield me-2"></i>
+                    অ্যাডমিন প্যানেল
+                </h4>
+                
+                <nav class="nav flex-column">
+                    <a href="{% url 'users:admin_dashboard' %}" class="sidebar-link">
+                        <i class="fas fa-tachometer-alt me-2"></i>ড্যাশবোর্ড
+                    </a>
+                    <a href="{% url 'users:admin_products' %}" class="sidebar-link">
+                        <i class="fas fa-pills me-2"></i>ঔষধ ব্যবস্থাপনা
+                    </a>
+                    <a href="{% url 'users:admin_categories' %}" class="sidebar-link">
+                        <i class="fas fa-list me-2"></i>ক্যাটাগরি
+                    </a>
+                    <a href="{% url 'users:admin_orders' %}" class="sidebar-link active">
+                        <i class="fas fa-shopping-bag me-2"></i>অর্ডার ব্যবস্থাপনা
+                    </a>
+                    <a href="{% url 'users:admin_users' %}" class="sidebar-link">
+                        <i class="fas fa-users me-2"></i>ব্যবহারকারী
+                    </a>
+                    <a href="{% url 'users:admin_reports' %}" class="sidebar-link">
+                        <i class="fas fa-chart-bar me-2"></i>রিপোর্ট
+                    </a>
+                    <hr class="text-white-50">
+                    <a href="{% url 'main:home' %}" class="sidebar-link">
+                        <i class="fas fa-globe me-2"></i>ওয়েবসাইট দেখুন
+                    </a>
+                    <a href="{% url 'users:logout' %}" class="sidebar-link text-danger">
+                        <i class="fas fa-sign-out-alt me-2"></i>লগআউট
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-1">অর্ডার ব্যবস্থাপনা</h2>
+                        <p class="text-muted">সব অর্ডারের তালিকা ও পরিচালনা</p>
+                    </div>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="card admin-card mb-4">
+                    <div class="card-body">
+                        <form method="GET" class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label">অর্ডার খুঁজুন</label>
+                                <input type="text" class="form-control" name="q" value="{{ query }}" 
+                                       placeholder="অর্ডার নম্বর, গ্রাহকের নাম বা ইমেইল লিখুন...">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">স্ট্যাটাস</label>
+                                <select class="form-select" name="status">
+                                    <option value="">সব স্ট্যাটাস</option>
+                                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>অপেক্ষমাণ</option>
+                                    <option value="processing" {% if status_filter == 'processing' %}selected{% endif %}>প্রক্রিয়াধীন</option>
+                                    <option value="shipped" {% if status_filter == 'shipped' %}selected{% endif %}>পাঠানো হয়েছে</option>
+                                    <option value="delivered" {% if status_filter == 'delivered' %}selected{% endif %}>ডেলিভার হয়েছে</option>
+                                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>বাতিল</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary me-2">
+                                    <i class="fas fa-search me-1"></i>খুঁজুন
+                                </button>
+                                <a href="{% url 'users:admin_orders' %}" class="btn btn-secondary">
+                                    <i class="fas fa-refresh"></i>
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Orders Table -->
+                <div class="card admin-card">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">অর্ডারের তালিকা ({{ page_obj.paginator.count }} টি)</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if page_obj %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>অর্ডার নম্বর</th>
+                                        <th>গ্রাহক</th>
+                                        <th>যোগাযোগ</th>
+                                        <th>মোট</th>
+                                        <th>স্ট্যাটাস</th>
+                                        <th>তারিখ</th>
+                                        <th>অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in page_obj %}
+                                    <tr>
+                                        <td>
+                                            <strong>#{{ order.order_number }}</strong>
+                                            {% if order.user %}
+                                                <br><small class="text-muted">রেজিস্টার্ড</small>
+                                            {% else %}
+                                                <br><small class="text-muted">গেস্ট</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>{{ order.customer_name }}</strong>
+                                                {% if order.user %}
+                                                    <br><small class="text-muted">@{{ order.user.username }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                {% if order.customer_email %}
+                                                    <small><i class="fas fa-envelope me-1"></i>{{ order.customer_email }}</small><br>
+                                                {% endif %}
+                                                {% if order.customer_phone %}
+                                                    <small><i class="fas fa-phone me-1"></i>{{ order.customer_phone }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <strong class="text-success">৳{{ order.total_amount }}</strong>
+                                            <br><small class="text-muted">
+                                                <i class="fas fa-pills me-1"></i>{{ order.items.count }} আইটেম
+                                                {% if order.total_items %}
+                                                ({{ order.total_items }} পিস)
+                                                {% endif %}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'pending' %}warning{% elif order.status == 'processing' %}info{% elif order.status == 'shipped' %}primary{% elif order.status == 'cancelled' %}danger{% else %}secondary{% endif %}">
+                                                {% if order.status == 'pending' %}অপেক্ষমাণ
+                                                {% elif order.status == 'processing' %}প্রক্রিয়াধীন
+                                                {% elif order.status == 'shipped' %}পাঠানো হয়েছে
+                                                {% elif order.status == 'delivered' %}ডেলিভার হয়েছে
+                                                {% elif order.status == 'cancelled' %}বাতিল
+                                                {% else %}{{ order.status }}{% endif %}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {{ order.created_at|date:"d M Y" }}
+                                            <br><small class="text-muted">{{ order.created_at|date:"g:i A" }}</small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-info" data-bs-toggle="modal" 
+                                                        data-bs-target="#itemsModal{{ order.id }}" title="আইটেমগুলো দেখুন">
+                                                    <i class="fas fa-pills"></i>
+                                                </button>
+                                                <a href="{% url 'users:admin_order_detail' order.id %}" 
+                                                   class="btn btn-outline-primary" title="বিস্তারিত দেখুন">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <button class="btn btn-outline-success" data-bs-toggle="modal" 
+                                                        data-bs-target="#statusModal{{ order.id }}" title="স্ট্যাটাস পরিবর্তন">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- Order Items Modal -->
+                                    <div class="modal fade" id="itemsModal{{ order.id }}" tabindex="-1">
+                                        <div class="modal-dialog modal-lg">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">
+                                                        <i class="fas fa-pills me-2"></i>অর্ডার #{{ order.order_number }} এর আইটেমসমূহ
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    {% if order.items.all %}
+                                                    <div class="table-responsive">
+                                                        <table class="table table-sm">
+                                                            <thead class="bg-light">
+                                                                <tr>
+                                                                    <th>ঔষধ</th>
+                                                                    <th>পরিমাণ</th>
+                                                                    <th>দাম</th>
+                                                                    <th class="text-end">মোট</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {% for item in order.items.all %}
+                                                                <tr>
+                                                                    <td>
+                                                                        <div class="d-flex align-items-center">
+                                                                            <div class="me-2">
+                                                                                {% if item.product.image %}
+                                                                                <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" 
+                                                                                     class="rounded" style="width: 30px; height: 30px; object-fit: cover;">
+                                                                                {% else %}
+                                                                                <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                                                                     style="width: 30px; height: 30px;">
+                                                                                    <i class="fas fa-pills text-muted"></i>
+                                                                                </div>
+                                                                                {% endif %}
+                                                                            </div>
+                                                                            <div>
+                                                                                <strong>{{ item.product_name }}</strong><br>
+                                                                                <small class="text-muted">{{ item.product.category.name }}</small>
+                                                                            </div>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>
+                                                                        <span class="badge bg-primary">{{ item.quantity }} পিস</span>
+                                                                    </td>
+                                                                    <td>
+                                                                        ৳{{ item.unit_price }}
+                                                                        {% if item.discount_percentage > 0 %}
+                                                                        <br><small class="text-success">{{ item.discount_percentage }}% ছাড়</small>
+                                                                        {% endif %}
+                                                                    </td>
+                                                                    <td class="text-end">
+                                                                        <strong>৳{{ item.total_price }}</strong>
+                                                                    </td>
+                                                                </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                            <tfoot class="bg-light">
+                                                                <tr>
+                                                                    <th colspan="3">মোট:</th>
+                                                                    <th class="text-end">৳{{ order.total_amount }}</th>
+                                                                </tr>
+                                                            </tfoot>
+                                                        </table>
+                                                    </div>
+                                                    {% else %}
+                                                    <div class="text-center py-3">
+                                                        <i class="fas fa-exclamation-triangle text-warning"></i>
+                                                        <p class="mt-2">কোনো আইটেম পাওয়া যায়নি</p>
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <a href="{% url 'users:admin_order_detail' order.id %}" class="btn btn-primary">
+                                                        বিস্তারিত দেখুন
+                                                    </a>
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">বন্ধ করুন</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Status Update Modal -->
+                                    <div class="modal fade" id="statusModal{{ order.id }}" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">অর্ডার স্ট্যাটাস পরিবর্তন</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <form method="POST" action="{% url 'users:admin_order_detail' order.id %}">
+                                                    <div class="modal-body">
+                                                        {% csrf_token %}
+                                                        <div class="mb-3">
+                                                            <label class="form-label">বর্তমান স্ট্যাটাস: <strong>{{ order.get_status_display }}</strong></label>
+                                                            <select class="form-select" name="status" required>
+                                                                <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>অপেক্ষমাণ</option>
+                                                                <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>প্রক্রিয়াধীন</option>
+                                                                <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>পাঠানো হয়েছে</option>
+                                                                <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>ডেলিভার হয়েছে</option>
+                                                                <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>বাতিল</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="alert alert-info">
+                                                            <strong>অর্ডার #{{ order.order_number }}</strong><br>
+                                                            গ্রাহক: {{ order.customer_name }}<br>
+                                                            মোট: ৳{{ order.total_amount }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">বাতিল</button>
+                                                        <button type="submit" class="btn btn-primary">পরিবর্তন সংরক্ষণ করুন</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if page_obj.has_other_pages %}
+                        <div class="card-footer">
+                            <nav aria-label="Page navigation">
+                                <ul class="pagination justify-content-center mb-0">
+                                    {% if page_obj.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">প্রথম</a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">পূর্ববর্তী</a>
+                                        </li>
+                                    {% endif %}
+
+                                    <li class="page-item active">
+                                        <span class="page-link">
+                                            পৃষ্ঠা {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                                        </span>
+                                    </li>
+
+                                    {% if page_obj.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">পরবর্তী</a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">শেষ</a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                        {% endif %}
+
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-shopping-bag text-muted" style="font-size: 3rem;"></i>
+                            <h5 class="mt-3 text-muted">কোন অর্ডার পাওয়া যায়নি</h5>
+                            <p class="text-muted">আপনার অনুসন্ধান পরিবর্তন করে আবার চেষ্টা করুন।</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

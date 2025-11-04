@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block title %}যোগাযোগ - বক্কর ফার্মেসি{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="text-center">
+                <h1 class="display-4 text-primary mb-3">যোগাযোগ করুন</h1>
+                <p class="lead text-muted">আমরা আপনার সেবায় সর্বদা প্রস্তুত</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Contact Form -->
+        <div class="col-lg-8 mb-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">আমাদের সাথে যোগাযোগ করুন</h4>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">আপনার নাম *</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">ইমেইল ঠিকানা *</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">ফোন নম্বর</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" placeholder="01XXXXXXXXX">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="subject" class="form-label">বিষয় *</label>
+                                <select class="form-select" id="subject" name="subject" required>
+                                    <option value="">বিষয় নির্বাচন করুন</option>
+                                    <option value="general">সাধারণ জিজ্ঞাসা</option>
+                                    <option value="order">অর্ডার সংক্রান্ত</option>
+                                    <option value="delivery">ডেলিভারি সংক্রান্ত</option>
+                                    <option value="medicine">ওষুধ সংক্রান্ত</option>
+                                    <option value="complaint">অভিযোগ</option>
+                                    <option value="suggestion">পরামর্শ</option>
+                                    <option value="other">অন্যান্য</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="message" class="form-label">আপনার বার্তা *</label>
+                            <textarea class="form-control" id="message" name="message" rows="5" 
+                                      placeholder="আপনার বার্তা এখানে লিখুন..." required></textarea>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter">
+                            <label class="form-check-label" for="newsletter">
+                                আমি নিউজলেটার ও অফার পেতে চাই
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-paper-plane me-2"></i>পাঠান
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="col-lg-4">
+            <!-- Contact Info Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">যোগাযোগের তথ্য</h5>
+                </div>
+                <div class="card-body">
+                    <div class="contact-info">
+                        <div class="mb-3">
+                            <h6 class="text-primary">
+                                <i class="fas fa-map-marker-alt me-2"></i>ঠিকানা
+                            </h6>
+                            <p class="text-muted mb-0">
+                                সাতমাথা, বগুড়া<br>
+                                খান মার্কেট<br>
+                                বগুড়া, বাংলাদেশ
+                            </p>
+                        </div>
+
+                        <div class="mb-3">
+                            <h6 class="text-primary">
+                                <i class="fas fa-phone me-2"></i>ফোন
+                            </h6>
+                            <p class="text-muted mb-0">
+                                <a href="tel:+8801750171685" class="text-decoration-none">
+                                    +৮৮০ ১৭৫০-১৭১৬৮৫
+                                </a>
+                            </p>
+                            <div class="mt-2">
+                                <a href="tel:+8801750171685" class="btn btn-outline-success btn-sm">
+                                    <i class="fas fa-phone me-2"></i>কল করুন
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <h6 class="text-primary">
+                                <i class="fas fa-envelope me-2"></i>ইমেইল
+                            </h6>
+                            <p class="text-muted mb-0">
+                                <a href="mailto:abbokkor60123@gmail.com" class="text-decoration-none">
+                                    abbokkor60123@gmail.com
+                                </a>
+                            </p>
+                        </div>
+
+                        <div class="mb-3">
+                            <h6 class="text-primary">
+                                <i class="fas fa-globe me-2"></i>ওয়েবসাইট
+                            </h6>
+                            <p class="text-muted mb-0">
+                                <a href="#" class="text-decoration-none">www.bokkorpharmecy.com</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Business Hours Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">ব্যবসার সময়</h5>
+                </div>
+                <div class="card-body">
+                    <div class="business-hours">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>শনিবার - বৃহস্পতিবার</span>
+                            <span class="text-success fw-bold">৮:০০ - ২২:০০</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>শুক্রবার</span>
+                            <span class="text-success fw-bold">১৪:০০ - ২২:০০</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>অনলাইন সেবা</span>
+                            <span class="text-primary fw-bold">২৪ ঘন্টা</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Contact -->
+            <div class="card shadow-sm bg-danger text-white">
+                <div class="card-body text-center">
+                    <h5 class="card-title">
+                        <i class="fas fa-ambulance me-2"></i>জরুরি সেবা
+                    </h5>
+                    <p class="card-text">জরুরি প্রয়োজনে কল করুন</p>
+                    <a href="tel:+8801750171685" class="btn btn-light btn-lg fw-bold">
+                        +৮৮০ ১৭৫০-১৭১৬৮৫
+                    </a>
+                    <p class="small mt-2 mb-0">২৪ ঘন্টা উপলব্ধ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h2 class="text-primary text-center mb-4">প্রায়শই জিজ্ঞাসিত প্রশ্ন</h2>
+            
+            <div class="accordion" id="faqAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faq1">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" 
+                                data-bs-target="#collapse1" aria-expanded="true" aria-controls="collapse1">
+                            অনলাইনে অর্ডার করার নিয়ম কী?
+                        </button>
+                    </h2>
+                    <div id="collapse1" class="accordion-collapse collapse show" aria-labelledby="faq1" 
+                         data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            আমাদের ওয়েবসাইটে রেজিস্টার করুন, পছন্দের ওষুধ খুঁজুন, কার্টে যোগ করুন এবং চেকআউট করুন। 
+                            আমরা ২৪ ঘন্টার মধ্যে ডেলিভারি করব।
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faq2">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                data-bs-target="#collapse2" aria-expanded="false" aria-controls="collapse2">
+                            ডেলিভারি চার্জ কত?
+                        </button>
+                    </h2>
+                    <div id="collapse2" class="accordion-collapse collapse" aria-labelledby="faq2" 
+                         data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            ঢাকার ভিতর ৫০ টাকা এবং ঢাকার বাইরে ১০০ টাকা। ১০০০ টাকার উপরে অর্ডারে ডেলিভারি ফ্রি।
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faq3">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                data-bs-target="#collapse3" aria-expanded="false" aria-controls="collapse3">
+                            প্রেসক্রিপশন আপলোড করতে হবে কি?
+                        </button>
+                    </h2>
+                    <div id="collapse3" class="accordion-collapse collapse" aria-labelledby="faq3" 
+                         data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            প্রেসক্রিপশনের ওষুধের জন্য অবশ্যই ডাক্তারের লিখিত প্রেসক্রিপশন আপলোড করতে হবে। 
+                            সাধারণ ওষুধের জন্য প্রয়োজন নেই।
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faq4">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                data-bs-target="#collapse4" aria-expanded="false" aria-controls="collapse4">
+                            ওষুধ ফেরত দেওয়া যাবে কি?
+                        </button>
+                    </h2>
+                    <div id="collapse4" class="accordion-collapse collapse" aria-labelledby="faq4" 
+                         data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            স্বাস্থ্য নীতিমালা অনুযায়ী ওষুধ ফেরত নেওয়া হয় না। তবে ভুল ওষুধ বা ক্ষতিগ্রস্ত পণ্যের ক্ষেত্রে 
+                            ২৪ ঘন্টার মধ্যে যোগাযোগ করুন।
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h2 class="text-primary text-center mb-4">আমাদের অবস্থান</h2>
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+                    <div class="map-placeholder bg-light text-center py-5">
+                        <i class="fas fa-map-marked-alt text-muted" style="font-size: 4rem;"></i>
+                        <h5 class="text-muted mt-3">গুগল ম্যাপ</h5>
+                        <p class="text-muted">সাতমাথা, বগুড়া - খান মার্কেট</p>
+                        <a href="https://maps.google.com/maps?q=Satmatha+Bogura+Khan+Market" target="_blank" class="btn btn-primary">
+                            <i class="fas fa-external-link-alt me-2"></i>ম্যাপে দেখুন
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.contact-info h6 {
+    font-weight: 600;
+}
+
+.business-hours {
+    font-size: 0.95rem;
+}
+
+.map-placeholder {
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.accordion-button {
+    font-weight: 500;
+}
+
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
+}
+
+@media (max-width: 768px) {
+    .contact-info {
+        text-align: center;
+    }
+    
+    .business-hours {
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}

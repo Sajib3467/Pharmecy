@@ -1,0 +1,1137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}বক্কর ফার্মেসি - আপনার বিশ্বস্ত স্বাস্থ্য সেবা প্রদানকারী{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Modern Hero Section with Gradient */
+    .hero-section {
+        background: linear-gradient(135deg, 
+            #667eea 0%, 
+            #764ba2 25%, 
+            #f093fb 50%, 
+            #f5576c 75%, 
+            #4facfe 100%);
+        background-size: 400% 400%;
+        animation: gradientShift 10s ease infinite;
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Floating particles animation */
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.1"/><circle cx="80" cy="40" r="1.5" fill="white" opacity="0.2"/><circle cx="40" cy="80" r="1" fill="white" opacity="0.15"/><circle cx="90" cy="10" r="2.5" fill="white" opacity="0.1"/><circle cx="10" cy="90" r="1.8" fill="white" opacity="0.12"/></svg>');
+        animation: float 20s linear infinite;
+    }
+    
+    @keyframes float {
+        0% { transform: translateY(0px) rotate(0deg); }
+        100% { transform: translateY(-20px) rotate(360deg); }
+    }
+    
+    /* Animated text effects - DISABLED to prevent disappearing text */
+    .slide-in-left {
+        /* animation: slideInLeft 1s ease-out; */
+        opacity: 1 !important;
+        transform: translateX(0) !important;
+    }
+    
+    .bounce-in {
+        /* animation: bounceIn 1.2s ease-out; */
+        opacity: 1 !important;
+        transform: scale(1) !important;
+    }
+    
+    .slide-in-up {
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+    }
+        70% {
+            transform: scale(0.9);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+    
+    /* Glowing buttons */
+    .btn-glow {
+        box-shadow: 0 0 20px rgba(255, 193, 7, 0.5);
+        transition: all 0.3s ease;
+    }
+    
+    .btn-glow:hover {
+        box-shadow: 0 0 30px rgba(255, 193, 7, 0.8);
+        transform: translateY(-3px);
+    }
+    
+    .btn-pulse {
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7); }
+        70% { box-shadow: 0 0 0 15px rgba(0, 123, 255, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+    }
+    
+    /* Modern cards with hover effects */
+    .feature-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.4s ease;
+        border-radius: 20px;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-15px) rotate(1deg);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        background: rgba(255, 255, 255, 1);
+    }
+    
+    /* Gradient text - ensure fallback */
+    .gradient-text {
+        background: linear-gradient(45deg, #667eea, #764ba2, #f093fb);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: textShine 3s ease-in-out infinite alternate;
+        /* Fallback for browsers that don't support background-clip */
+        color: #667eea !important;
+    }
+    
+    @keyframes textShine {
+        0% { filter: hue-rotate(0deg); }
+        100% { filter: hue-rotate(90deg); }
+    }
+    
+    /* Stats animation */
+    .stat-number {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #667eea;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stats-section {
+        background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+    }
+    
+    /* Owner section */
+    .owner-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .owner-photo {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        border: 5px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        transition: all 0.4s ease;
+        animation: photoFloat 6s ease-in-out infinite;
+    }
+    
+    @keyframes photoFloat {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+    
+    .owner-photo:hover {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+    
+    /* Testimonial cards */
+    .testimonial-card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+        backdrop-filter: blur(15px);
+        border: none;
+        border-radius: 25px;
+        transition: all 0.4s ease;
+    }
+    
+    .testimonial-card:hover {
+        transform: scale(1.05) rotate(-1deg);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Loading animation for counters */
+    .counter {
+        animation: countUp 2s ease-out;
+    }
+    
+    @keyframes countUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Mobile responsiveness */
+    @media (max-width: 768px) {
+        .hero-section {
+            min-height: 70vh;
+            text-align: center;
+        }
+        
+        .owner-photo {
+            width: 150px;
+            height: 150px;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+        }
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(135deg, #764ba2, #f093fb);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-white">
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-8">
+                <div class="hero-content slide-in-left">
+                    <div class="mb-4 bounce-in">
+                        <span class="badge bg-warning text-dark px-4 py-2 rounded-pill">
+                            <i class="fas fa-star me-2"></i>বাংলাদেশের #1 অনলাইন ফার্মেসি
+                        </span>
+                    </div>
+                    
+                    <h1 class="display-2 fw-bold mb-4 gradient-text" style="-webkit-text-fill-color: white;">
+                        আপনার স্বাস্থ্য, 
+                        <span class="gradient-text">আমাদের অগ্রাধিকার</span>
+                    </h1>
+                    
+                    <p class="lead mb-4 fs-4" style="line-height: 1.6;">
+                        🏥 <strong>বক্কর ফার্মেসি</strong> - আপনার বিশ্বস্ত স্বাস্থ্যসেবা প্রদানকারী। <br>
+                        💊 আমরা মানসম্পন্ন ঔষধ, বিশেষজ্ঞ পরামর্শ এবং নির্ভরযোগ্য সেবা প্রদান করি।<br>
+                        ❤️ আপনার এবং আপনার পরিবারের স্বাস্থ্যের যত্ন নেওয়াই আমাদের লক্ষ্য।
+                    </p>
+                    
+                    <div class="d-flex flex-wrap gap-3 mb-5">
+                        <a href="{% url 'products:product_list' %}" class="btn btn-light btn-lg px-5 py-3 btn-pulse">
+                            <i class="fas fa-pills me-2"></i>ঔষধ দেখুন
+                        </a>
+                        {% if not user.is_authenticated %}
+                        <a href="{% url 'users:register' %}" class="btn btn-warning btn-lg px-5 py-3 btn-glow">
+                            <i class="fas fa-user-plus me-2"></i>এখনই যোগ দিন
+                        </a>
+                        {% endif %}
+                        <a href="tel:+8801750171685" class="btn btn-success btn-lg px-4 py-3">
+                            <i class="fas fa-phone me-2"></i>জরুরি কল
+                        </a>
+                    </div>
+                    
+                    <!-- Modern Search Bar -->
+                    <div class="search-container">
+                        <form method="GET" action="{% url 'main:search' %}" class="d-flex">
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-white border-0">
+                                    <i class="fas fa-search text-primary"></i>
+                                </span>
+                                <input type="text" name="q" class="form-control border-0 py-3" 
+                                       placeholder="🔍 ঔষধ, ব্র্যান্ড বা রোগের নাম দিয়ে খুঁজুন..." 
+                                       value="{{ request.GET.q }}"
+                                       style="box-shadow: 0 10px 30px rgba(0,0,0,0.2); border-radius: 25px;">
+                                <button type="submit" class="btn btn-primary px-4 border-0" 
+                                        style="border-radius: 0 25px 25px 0;">
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 text-center">
+                <div class="bounce-in">
+                    <img src="{% static 'images/hero-pharmacy.png' %}" 
+                         alt="বক্কর ফার্মেসি" 
+                         class="img-fluid"
+                         style="max-width: 400px; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));"
+                         onerror="this.style.display='none'">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5 bg-light stats-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-item">
+                    <div class="stat-number text-primary" data-target="12500">12,500</div>
+                    <h6 class="fw-bold">সন্তুষ্ট গ্রাহক</h6>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-item">
+                    <div class="stat-number text-success" data-target="2800">2,800</div>
+                    <h6 class="fw-bold">বিভিন্ন ঔষধ</h6>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-item">
+                    <div class="stat-number text-warning" data-target="24">0</div>
+                    <h6 class="fw-bold">ঘন্টা সেবা</h6>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-item">
+                    <div class="stat-number text-info" data-target="100">100</div>
+                    <h6 class="fw-bold">% গ্রাহক সন্তুষ্টি</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-light position-relative overflow-hidden">
+    <!-- Animated Background -->
+    <div class="floating-shapes">
+        <div class="shape-1"></div>
+        <div class="shape-2"></div>
+        <div class="shape-3"></div>
+    </div>
+    
+    <div class="container position-relative">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <div class="section-header slide-in-up">
+                    <span class="badge bg-primary text-white px-4 py-2 rounded-pill mb-3 pulse">
+                        <i class="fas fa-star me-2"></i>আমাদের বিশেষত্ব
+                    </span>
+                    <h2 class="display-4 fw-bold gradient-text mb-3">কেন বক্কর ফার্মেসি বেছে নিবেন?</h2>
+                    <p class="lead text-muted fs-5">আমরা মানসম্পন্ন স্বাস্থ্যসেবা এবং বিশেষজ্ঞ পরিচর্যা প্রদান করি</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="modern-card feature-item text-center h-100 hover-lift">
+                    <div class="card-body p-4">
+                        <div class="feature-icon mb-4 icon-bounce">
+                            <div class="icon-wrapper bg-success">
+                                <i class="fas fa-shield-virus fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-3">🏆 মানসম্পন্ন ঔষধ</h5>
+                        <p class="text-muted mb-3">বিশ্বস্ত প্রস্তুতকারকদের কাছ থেকে আসল ঔষধ এবং সঠিক সংরক্ষণ ব্যবস্থা।</p>
+                        <div class="feature-badge">
+                            <span class="badge bg-success-soft text-success">মান নিশ্চিত</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="modern-card feature-item text-center h-100 hover-lift">
+                    <div class="card-body p-4">
+                        <div class="feature-icon mb-4 icon-bounce" style="animation-delay: 0.2s;">
+                            <div class="icon-wrapper bg-primary">
+                                <i class="fas fa-shipping-fast fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-3">⚡ দ্রুত ডেলিভারি</h5>
+                        <p class="text-muted mb-3">২৪ ঘন্টার মধ্যে আপনার ঘরের দোরগোড়ায় নিরাপদ ডেলিভারি সেবা।</p>
+                        <div class="feature-badge">
+                            <span class="badge bg-primary-soft text-primary">দ্রুততম সেবা</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="modern-card feature-item text-center h-100 hover-lift">
+                    <div class="card-body p-4">
+                        <div class="feature-icon mb-4 icon-bounce" style="animation-delay: 0.4s;">
+                            <div class="icon-wrapper bg-info">
+                                <i class="fas fa-user-md fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-3">👨‍⚕️ বিশেষজ্ঞ পরামর্শ</h5>
+                        <p class="text-muted mb-3">অভিজ্ঞ ফার্মাসিস্টদের পরামর্শ এবং ঔষধ ব্যবহারের সঠিক নির্দেশনা।</p>
+                        <div class="feature-badge">
+                            <span class="badge bg-info-soft text-info">বিশেষজ্ঞ সেবা</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="modern-card feature-item text-center h-100 hover-lift">
+                    <div class="card-body p-4">
+                        <div class="feature-icon mb-4 icon-bounce" style="animation-delay: 0.6s;">
+                            <div class="icon-wrapper bg-warning">
+                                <i class="fas fa-lock fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-3">🔐 নিরাপদ ও সুরক্ষিত</h5>
+                        <p class="text-muted mb-3">নিরাপদ পেমেন্ট সিস্টেম এবং আপনার ব্যক্তিগত তথ্যের সম্পূর্ণ নিরাপত্তা।</p>
+                        <div class="feature-badge">
+                            <span class="badge bg-warning-soft text-warning">সুরক্ষিত</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Owner Introduction Section -->
+<section class="py-5 bg-white position-relative">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="owner-content slide-in-left">
+                    <div class="mb-4">
+                        <span class="badge bg-success text-white px-4 py-2 rounded-pill">
+                            <i class="fas fa-user-tie me-2"></i>আমাদের প্রতিষ্ঠাতা
+                        </span>
+                    </div>
+                    
+                    <h2 class="display-5 fw-bold mb-4 gradient-text">
+                        মো. বক্কর হোসেন
+                    </h2>
+                    
+                    <p class="lead mb-4" style="line-height: 1.8;">
+                        <strong>বি. ফার্ম (অনার্স), এম. ফার্ম</strong><br>
+                        রেজিস্টার্ড ফার্মাসিস্ট, বাংলাদেশ ফার্মেসি কাউন্সিল
+                    </p>
+                    
+                    <p class="text-muted mb-4" style="font-size: 1.1rem; line-height: 1.7;">
+                        ১৫ বছরের অভিজ্ঞতা নিয়ে আমি বক্কর ফার্মেসি প্রতিষ্ঠা করেছি। আমাদের লক্ষ্য হলো 
+                        সবার কাছে মানসম্পন্ন ঔষধ এবং স্বাস্থ্যসেবা পৌঁছে দেওয়া। আপনার স্বাস্থ্যের যত্ন নেওয়াই 
+                        আমাদের অগ্রাধিকার।
+                    </p>
+                    
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <div class="achievement-item">
+                            <div class="d-flex align-items-center">
+                                <div class="achievement-icon me-3">
+                                    <i class="fas fa-medal text-warning fa-2x"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-0">১৫+ বছর</h6>
+                                    <small class="text-muted">অভিজ্ঞতা</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="achievement-item">
+                            <div class="d-flex align-items-center">
+                                <div class="achievement-icon me-3">
+                                    <i class="fas fa-users text-primary fa-2x"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-0">১২,৫০০+</h6>
+                                    <small class="text-muted">সন্তুষ্ট গ্রাহক</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="owner-contact">
+                        <a href="tel:+8801750171685" class="btn btn-success btn-lg me-3">
+                            <i class="fas fa-phone me-2"></i>যোগাযোগ করুন
+                        </a>
+                        <a href="{% url 'main:about' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-info-circle me-2"></i>আরও জানুন
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 text-center">
+                <div class="owner-photo-container bounce-in">
+                    <!-- Owner Photo -->
+                    <div class="owner-photo">
+                        <img src="{% static 'assests/Pasted image (2).png' %}" 
+                             alt="মো. বক্কর হোসেন - বক্কর ফার্মেসির প্রতিষ্ঠাতা" 
+                             class="perfect-circle-image"
+                             style="
+                                width: 400px !important; 
+                                height: 400px !important; 
+                                border-radius: 200px !important; 
+                                object-fit: cover !important; 
+                                object-position: center top !important; 
+                                border: 8px solid #ffffff !important; 
+                                display: block !important; 
+                                margin: 20px auto !important; 
+                                box-shadow: 0 25px 50px rgba(0,0,0,0.4) !important;
+                                background: #f8f9fa !important;
+                                ">
+                        <div class="photo-decorations">
+                            <div class="decoration-circle decoration-1"></div>
+                            <div class="decoration-circle decoration-2"></div>
+                            <div class="decoration-circle decoration-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+{% if categories %}
+<section class="py-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <!-- Background Animation -->
+    <div class="category-bg-animation">
+        <div class="floating-pill pill-1"><i class="fas fa-pills"></i></div>
+        <div class="floating-pill pill-2"><i class="fas fa-capsules"></i></div>
+        <div class="floating-pill pill-3"><i class="fas fa-tablets"></i></div>
+    </div>
+    
+    <div class="container position-relative">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <div class="section-header slide-in-up">
+                    <span class="badge bg-white text-primary px-4 py-2 rounded-pill mb-3 shadow pulse">
+                        <i class="fas fa-th-large me-2"></i>ঔষধের বিভাগ
+                    </span>
+                    <h2 class="display-4 fw-bold text-white mb-3">
+                        🏥 বিভাগ অনুযায়ী ঔষধ
+                    </h2>
+                    <p class="lead text-white-50 fs-5 mb-4">
+                        আপনার প্রয়োজন অনুযায়ী সঠিক ঔষধ খুঁজে নিন
+                    </p>
+                    
+                    <!-- Category Stats -->
+                    <div class="row justify-content-center mb-4">
+                        <div class="col-auto">
+                            <div class="category-stat-badge">
+                                <i class="fas fa-list-alt text-warning me-2"></i>
+                                <span class="fw-bold">{{ categories|length }}</span> বিভাগ
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="category-stat-badge">
+                                <i class="fas fa-pills text-success me-2"></i>
+                                <span class="fw-bold">১৫০০+</span> পণ্য
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="category-stat-badge">
+                                <i class="fas fa-star text-warning me-2"></i>
+                                <span class="fw-bold">৯৮%</span> মান নিশ্চয়তা
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-lg-2 col-md-4 col-6 mb-4">
+                <a href="{% url 'products:product_list_by_category' category.slug %}" class="category-card-link text-decoration-none">
+                    <div class="category-card">
+                        <div class="category-icon mb-3">
+                            {% if forloop.counter == 1 %}
+                                <div class="icon-bg" style="background: linear-gradient(45deg, #667eea, #764ba2);">
+                            {% elif forloop.counter == 2 %}
+                                <div class="icon-bg" style="background: linear-gradient(45deg, #4facfe, #00f2fe);">
+                            {% elif forloop.counter == 3 %}
+                                <div class="icon-bg" style="background: linear-gradient(45deg, #43e97b, #38f9d7);">
+                            {% elif forloop.counter == 4 %}
+                                <div class="icon-bg" style="background: linear-gradient(45deg, #fa709a, #fee140);">
+                            {% elif forloop.counter == 5 %}
+                                <div class="icon-bg" style="background: linear-gradient(45deg, #a8edea, #fed6e3);">
+                            {% else %}
+                                <div class="icon-bg" style="background: linear-gradient(45deg, #ff9a9e, #fecfef);">
+                            {% endif %}
+                                <i class="{{ category.icon|default:'fas fa-pills' }}"></i>
+                            </div>
+                        </div>
+                        <h6 class="category-title">{{ category.name }}</h6>
+                        <small class="category-count-badge">{{ category.products.count }} পণ্য</small>
+                        
+                        <div class="category-overlay">
+                            <div class="overlay-content">
+                                <i class="fas fa-eye"></i>
+                                <span>দেখুন</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <div class="category-cta-wrapper">
+                <a href="{% url 'products:product_list' %}" class="btn btn-light btn-lg px-5 py-3 btn-glow category-cta-btn">
+                    <span class="btn-text">
+                        <i class="fas fa-th-large me-2"></i>সব বিভাগ দেখুন
+                    </span>
+                    <span class="btn-icon">
+                        <i class="fas fa-arrow-right"></i>
+                    </span>
+                </a>
+                
+                <div class="cta-subtitle mt-3">
+                    <small class="text-white-50">
+                        <i class="fas fa-info-circle me-1"></i>
+                        সকল ধরনের ঔষধ এক জায়গায়
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Stats Section -->
+<section class="py-5 bg-dark text-white position-relative overflow-hidden">
+    <div class="stats-bg-animation">
+        <div class="floating-number">৫০০০+</div>
+        <div class="floating-number">৯৫%</div>
+        <div class="floating-number">২৪/১</div>
+    </div>
+    
+    <div class="container position-relative">
+        <div class="row text-center">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stats-item">
+                    <div class="stats-icon mb-3">
+                        <i class="fas fa-users fa-3x text-primary"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold mb-2 counter" data-target="12500">12,500</h2>
+                    <h5 class="text-light">সন্তুষ্ট গ্রাহক</h5>
+                    <p class="text-muted">আমাদের বিশ্বস্ত সেবা গ্রহণকারী</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stats-item">
+                    <div class="stats-icon mb-3">
+                        <i class="fas fa-pills fa-3x text-success"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold mb-2"><span class="counter" data-target="2800">2,800</span>+</h2>
+                    <h5 class="text-light">ঔষধের সংখ্যা</h5>
+                    <p class="text-muted">বিভিন্ন ধরনের মানসম্পন্ন ঔষধ</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stats-item">
+                    <div class="stats-icon mb-3">
+                        <i class="fas fa-shipping-fast fa-3x text-warning"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold mb-2"><span class="counter" data-target="100">100</span>%</h2>
+                    <h5 class="text-light">সময়মত ডেলিভারি</h5>
+                    <p class="text-muted">নির্ধারিত সময়ে পৌঁছে দেওয়া</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stats-item">
+                    <div class="stats-icon mb-3">
+                        <i class="fas fa-clock fa-3x text-info"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold mb-2">২৪/৭</h2>
+                    <h5 class="text-light">সেবা প্রদান</h5>
+                    <p class="text-muted">যেকোনো সময় আমাদের সাথে</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+{% if featured_products %}
+<section class="py-5 bg-light position-relative">
+    <div class="floating-shapes">
+        <div class="shape-1"></div>
+        <div class="shape-2"></div>
+    </div>
+    
+    <div class="container position-relative">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <div class="section-header slide-in-up">
+                    <span class="badge bg-success text-white px-4 py-2 rounded-pill mb-3">
+                        <i class="fas fa-star me-2"></i>বিশেষ অফার
+                    </span>
+                    <h2 class="display-4 fw-bold gradient-text mb-3">বিশেষ ঔষধসমূহ</h2>
+                    <p class="lead text-muted fs-5">আমাদের জনপ্রিয় এবং বিশ্বস্ত ঔষধ</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-lg-3 col-md-6">
+                <div class="modern-card product-card h-100 hover-lift">
+                    {% if product.discount_percentage > 0 %}
+                        <div class="discount-badge">
+                            -{{ product.discount_percentage|floatformat:0 }}%
+                        </div>
+                    {% endif %}
+                    
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top product-image" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="card-img-top product-image d-flex align-items-center justify-content-center bg-light">
+                            <i class="fas fa-pills fa-4x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-2">
+                            <small class="text-primary fw-bold">{{ product.category.name }}</small>
+                        </div>
+                        <h6 class="card-title fw-bold">{{ product.name }}</h6>
+                        {% if product.brand %}
+                            <small class="text-muted mb-2">ব্র্যান্ড: {{ product.brand }}</small>
+                        {% endif %}
+                        <p class="card-text text-muted small flex-grow-1">{{ product.description|truncatewords:15 }}</p>
+                        
+                        <div class="mt-auto">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div>
+                                    {% if product.discount_percentage > 0 %}
+                                        <span class="product-price">৳{{ product.discounted_price }}</span>
+                                        <span class="product-original-price ms-1">৳{{ product.price }}</span>
+                                    {% else %}
+                                        <span class="product-price">৳{{ product.price }}</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <small class="stock-status {% if product.is_in_stock %}in-stock{% else %}out-of-stock{% endif %}">
+                                    {% if product.is_in_stock %}
+                                        <i class="fas fa-check-circle"></i> স্টকে আছে
+                                    {% else %}
+                                        <i class="fas fa-times-circle"></i> স্টক শেষ
+                                    {% endif %}
+                                </small>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>বিস্তারিত দেখুন
+                                </a>
+                                {% if product.is_in_stock and user.is_authenticated %}
+                                    <form method="POST" action="{% url 'orders:add_to_cart' product.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="btn btn-success btn-sm w-100 add-to-cart-btn">
+                                            <i class="fas fa-cart-plus me-1"></i>কার্টে যোগ করুন
+                                        </button>
+                                    </form>
+                                {% elif not user.is_authenticated %}
+                                    <a href="{% url 'users:login' %}" class="btn btn-success btn-sm">
+                                        <i class="fas fa-sign-in-alt me-1"></i>লগইন করুন
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-pills me-2"></i>সব ঔষধ দেখুন
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Latest Products -->
+{% if latest_products %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="display-5 fw-bold mb-3">নতুন এসেছে</h2>
+                <p class="lead text-muted">সদ্য যোগ হওয়া ঔষধসমূহ</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for product in latest_products %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card product-card">
+                    <div class="row g-0">
+                        <div class="col-4">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" class="img-fluid h-100 product-image" alt="{{ product.name }}" style="object-fit: cover; border-radius: 15px 0 0 15px;">
+                            {% else %}
+                                <div class="h-100 d-flex align-items-center justify-content-center bg-light" style="border-radius: 15px 0 0 15px;">
+                                    <i class="fas fa-pills fa-2x text-muted"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-8">
+                            <div class="card-body">
+                                <small class="text-primary fw-bold">{{ product.category.name }}</small>
+                                <h6 class="card-title fw-bold mb-2">{{ product.name }}</h6>
+                                <p class="card-text small text-muted mb-2">{{ product.description|truncatewords:8 }}</p>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="product-price">৳{{ product.discounted_price }}</span>
+                                    <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-outline-primary btn-sm">
+                                        দেখুন
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Testimonials Section -->
+<section class="py-5 bg-white position-relative overflow-hidden">
+    <div class="floating-shapes">
+        <div class="shape-1"></div>
+        <div class="shape-2"></div>
+    </div>
+    
+    <div class="container position-relative">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <div class="section-header slide-in-up">
+                    <span class="badge bg-warning text-dark px-4 py-2 rounded-pill mb-3">
+                        <i class="fas fa-quote-left me-2"></i>গ্রাহক মন্তব্য
+                    </span>
+                    <h2 class="display-4 fw-bold gradient-text mb-3">আমাদের গ্রাহকরা কি বলেন</h2>
+                    <p class="lead text-muted fs-5">বিশ্বস্ত সেবার প্রমাণ</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="testimonial-card modern-card hover-lift h-100">
+                    <div class="card-body p-4">
+                        <div class="testimonial-header mb-3">
+                            <div class="stars text-warning mb-2">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <h6 class="fw-bold text-primary">অসাধারণ সেবা!</h6>
+                        </div>
+                        <p class="text-muted mb-4 fst-italic">
+                            "বক্কর ফার্মেসি থেকে অর্ডার করে খুবই সন্তুষ্ট। দ্রুত ডেলিভারি এবং 
+                            মানসম্পন্ন ঔষধ। দাম ও অনেক সাশ্রয়ী।"
+                        </p>
+                        <div class="testimonial-author d-flex align-items-center">
+                            <div class="avatar me-3">
+                                <i class="fas fa-user-circle fa-2x text-primary"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0">রহিমা বেগম</h6>
+                                <small class="text-muted">ঢাকা, বাংলাদেশ</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="testimonial-card modern-card hover-lift h-100">
+                    <div class="card-body p-4">
+                        <div class="testimonial-header mb-3">
+                            <div class="stars text-warning mb-2">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <h6 class="fw-bold text-success">নির্ভরযোগ্য সেবা</h6>
+                        </div>
+                        <p class="text-muted mb-4 fst-italic">
+                            "জরুরি ঔষধের প্রয়োজনে রাত ২টায় অর্ডার করেছিলাম। সকালেই পেয়ে গেছি। 
+                            এমন দ্রুত সেবা আর কোথায় পাইনি।"
+                        </p>
+                        <div class="testimonial-author d-flex align-items-center">
+                            <div class="avatar me-3">
+                                <i class="fas fa-user-circle fa-2x text-success"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0">করিম উদ্দিন</h6>
+                                <small class="text-muted">চট্টগ্রাম, বাংলাদেশ</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="testimonial-card modern-card hover-lift h-100">
+                    <div class="card-body p-4">
+                        <div class="testimonial-header mb-3">
+                            <div class="stars text-warning mb-2">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <h6 class="fw-bold text-info">বিশেষজ্ঞ পরামর্শ</h6>
+                        </div>
+                        <p class="text-muted mb-4 fst-italic">
+                            "ফার্মাসিস্ট ভাইয়ের পরামর্শ অনেক উপকারী। সঠিক ঔষধ এবং খাওয়ার নিয়ম 
+                            বুঝিয়ে দিয়েছেন। অনেক ধন্যবাদ।"
+                        </p>
+                        <div class="testimonial-author d-flex align-items-center">
+                            <div class="avatar me-3">
+                                <i class="fas fa-user-circle fa-2x text-info"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0">ফাতেমা খাতুন</h6>
+                                <small class="text-muted">সিলেট, বাংলাদেশ</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section class="py-5 bg-gradient">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <div class="section-header slide-in-up">
+                    <span class="badge bg-white text-primary px-4 py-2 rounded-pill mb-3 shadow">
+                        <i class="fas fa-cogs me-2"></i>আমাদের সেবা
+                    </span>
+                    <h2 class="display-4 fw-bold text-white mb-3">আমাদের সেবাসমূহ</h2>
+                    <p class="lead text-white-50 fs-5">আপনার সুস্বাস্থ্যের জন্য সম্পূর্ণ সমাধান</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="modern-card service-card h-100 hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="service-icon mb-4">
+                            <div class="icon-wrapper bg-primary">
+                                <i class="fas fa-prescription-bottle-alt fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-3">💊 প্রেসক্রিপশন সেবা</h5>
+                        <p class="text-muted mb-4">ডাক্তারের প্রেসক্রিপশন অনুযায়ী সঠিক ঔষধ এবং ডোজের নিশ্চয়তা।</p>
+                        <div class="service-badge">
+                            <span class="badge bg-primary-soft text-primary">নিখুঁত সেবা</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="modern-card service-card h-100 hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="service-icon mb-4">
+                            <div class="icon-wrapper bg-danger">
+                                <i class="fas fa-heartbeat fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-3">❤️ স্বাস্থ্য পরীক্ষা</h5>
+                        <p class="text-muted mb-4">রক্তচাপ, ডায়াবেটিস এবং অন্যান্য প্রাথমিক স্বাস্থ্য পরীক্ষার সুবিধা।</p>
+                        <div class="service-badge">
+                            <span class="badge bg-danger-soft text-danger">স্বাস্থ্য যত্ন</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="modern-card service-card h-100 hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="service-icon mb-4">
+                            <div class="icon-wrapper bg-success">
+                                <i class="fas fa-phone-alt fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-3">📞 টেলি-পরামর্শ</h5>
+                        <p class="text-muted mb-4">ফোনে বিশেষজ্ঞ ডাক্তার এবং ফার্মাসিস্টদের সাথে পরামর্শের সুবিধা।</p>
+                        <div class="service-badge">
+                            <span class="badge bg-success-soft text-success">বিশেষজ্ঞ পরামর্শ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-dark text-white position-relative overflow-hidden">
+    <div class="cta-bg-animation">
+        <div class="floating-icon icon-1"><i class="fas fa-heartbeat"></i></div>
+        <div class="floating-icon icon-2"><i class="fas fa-pills"></i></div>
+        <div class="floating-icon icon-3"><i class="fas fa-stethoscope"></i></div>
+    </div>
+    
+    <div class="container position-relative">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="cta-content">
+                    <span class="badge bg-warning text-dark px-4 py-2 rounded-pill mb-3">
+                        <i class="fas fa-star me-2"></i>বিশেষ সেবা
+                    </span>
+                    <h3 class="display-5 fw-bold mb-4 gradient-text" style="-webkit-text-fill-color: white;">
+                        সঠিক ঔষধ খুঁজতে সাহায্য দরকার?
+                    </h3>
+                    <p class="lead mb-4 fs-5" style="line-height: 1.6;">
+                        🏥 আমাদের বিশেষজ্ঞ ফার্মাসিস্টরা আপনাকে সাহায্য করতে প্রস্তুত।<br>
+                        📞 পরামর্শ এবং নির্দেশনার জন্য আজই যোগাযোগ করুন।
+                    </p>
+                    
+                    <!-- Emergency Contact -->
+                    <div class="emergency-contact mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="emergency-icon me-3">
+                                <i class="fas fa-ambulance fa-2x text-warning"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0 text-warning">জরুরি সেবা</h6>
+                                <p class="mb-0 text-white-50">২৪ ঘন্টা জরুরি ঔষধের জন্য কল করুন</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                <div class="cta-buttons">
+                    <a href="tel:+8801750171685" class="btn btn-warning btn-lg px-5 py-3 mb-3 d-block btn-pulse">
+                        <i class="fas fa-phone me-2"></i>এখনই কল করুন
+                    </a>
+                    
+                    <a href="{% url 'main:contact' %}" class="btn btn-outline-light btn-lg px-5 py-3 mb-3 d-block">
+                        <i class="fas fa-envelope me-2"></i>যোগাযোগ করুন
+                    </a>
+                    
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'users:register' %}" class="btn btn-success btn-lg px-5 py-3 d-block btn-glow">
+                        <i class="fas fa-user-plus me-2"></i>যোগদান করুন
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Simple Counter Animation for Statistics
+document.addEventListener('DOMContentLoaded', function() {
+    function animateCounters() {
+        const counters = document.querySelectorAll('.counter, .stat-number');
+        
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-target'));
+            if (target && !counter.hasAttribute('data-animated')) {
+                counter.setAttribute('data-animated', 'true');
+                const increment = target / 50;
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        counter.textContent = target;
+                        clearInterval(timer);
+                    } else {
+                        counter.textContent = Math.floor(current);
+                    }
+                }, 30);
+            }
+        });
+    }
+
+    // Trigger counter animation when stats sections are visible
+    const statsObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounters();
+                statsObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.3 });
+
+    // Observe all sections with statistics
+    const statsSections = document.querySelectorAll('.stats-section');
+    statsSections.forEach(section => {
+        statsObserver.observe(section);
+    });
+    
+    // Also find and observe sections containing counters
+    document.querySelectorAll('.counter, .stat-number').forEach(counter => {
+        const section = counter.closest('section');
+        if (section) {
+            statsObserver.observe(section);
+        }
+    });
+    
+    // Immediately show the numbers without animation for debugging
+    setTimeout(() => {
+        animateCounters();
+    }, 1000);
+});
+</script>
+{% endblock %}

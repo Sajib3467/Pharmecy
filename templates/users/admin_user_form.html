@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}{{ title }} - অ্যাডমিন প্যানেল{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-sidebar {
+        background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+        min-height: 100vh;
+    }
+    .sidebar-link {
+        color: #ecf0f1;
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 5px;
+        margin: 5px 15px;
+        transition: all 0.3s ease;
+    }
+    .sidebar-link:hover, .sidebar-link.active {
+        background-color: rgba(255,255,255,0.1);
+        color: #fff;
+        text-decoration: none;
+    }
+    .admin-card {
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 admin-sidebar">
+            <div class="p-3">
+                <h4 class="text-white text-center mb-4">
+                    <i class="fas fa-user-shield me-2"></i>
+                    অ্যাডমিন প্যানেল
+                </h4>
+                
+                <nav class="nav flex-column">
+                    <a href="{% url 'users:admin_dashboard' %}" class="sidebar-link">
+                        <i class="fas fa-tachometer-alt me-2"></i>ড্যাশবোর্ড
+                    </a>
+                    <a href="{% url 'users:admin_products' %}" class="sidebar-link">
+                        <i class="fas fa-pills me-2"></i>ঔষধ ব্যবস্থাপনা
+                    </a>
+                    <a href="{% url 'users:admin_categories' %}" class="sidebar-link">
+                        <i class="fas fa-list me-2"></i>ক্যাটাগরি
+                    </a>
+                    <a href="{% url 'users:admin_orders' %}" class="sidebar-link">
+                        <i class="fas fa-shopping-bag me-2"></i>অর্ডার ব্যবস্থাপনা
+                    </a>
+                    <a href="{% url 'users:admin_users' %}" class="sidebar-link active">
+                        <i class="fas fa-users me-2"></i>ব্যবহারকারী
+                    </a>
+                    <a href="{% url 'users:admin_reports' %}" class="sidebar-link">
+                        <i class="fas fa-chart-bar me-2"></i>রিপোর্ট
+                    </a>
+                    <hr class="text-white-50">
+                    <a href="{% url 'main:home' %}" class="sidebar-link">
+                        <i class="fas fa-globe me-2"></i>ওয়েবসাইট দেখুন
+                    </a>
+                    <a href="{% url 'users:logout' %}" class="sidebar-link text-danger">
+                        <i class="fas fa-sign-out-alt me-2"></i>লগআউট
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-1">{{ title }}</h2>
+                        <p class="text-muted">ব্যবহারকারীর তথ্য সম্পাদনা করুন</p>
+                    </div>
+                    <a href="{% url 'users:admin_users' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>ব্যবহারকারী তালিকায় ফিরুন
+                    </a>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- User Edit Form -->
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card admin-card">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">ব্যবহারকারীর তথ্য</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="post" class="needs-validation" novalidate>
+                                    {% csrf_token %}
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ user_form.first_name.id_for_label }}" class="form-label">{{ user_form.first_name.label }}</label>
+                                                {{ user_form.first_name }}
+                                                {% if user_form.first_name.errors %}
+                                                    <div class="text-danger small">{{ user_form.first_name.errors.0 }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="{{ user_form.last_name.id_for_label }}" class="form-label">{{ user_form.last_name.label }}</label>
+                                                {{ user_form.last_name }}
+                                                {% if user_form.last_name.errors %}
+                                                    <div class="text-danger small">{{ user_form.last_name.errors.0 }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ user_form.email.id_for_label }}" class="form-label">{{ user_form.email.label }}</label>
+                                        {{ user_form.email }}
+                                        {% if user_form.email.errors %}
+                                            <div class="text-danger small">{{ user_form.email.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ profile_form.phone.id_for_label }}" class="form-label">{{ profile_form.phone.label }}</label>
+                                        {{ profile_form.phone }}
+                                        {% if profile_form.phone.errors %}
+                                            <div class="text-danger small">{{ profile_form.phone.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ profile_form.address.id_for_label }}" class="form-label">{{ profile_form.address.label }}</label>
+                                        {{ profile_form.address }}
+                                        {% if profile_form.address.errors %}
+                                            <div class="text-danger small">{{ profile_form.address.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ profile_form.date_of_birth.id_for_label }}" class="form-label">{{ profile_form.date_of_birth.label }}</label>
+                                        {{ profile_form.date_of_birth }}
+                                        {% if profile_form.date_of_birth.errors %}
+                                            <div class="text-danger small">{{ profile_form.date_of_birth.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <hr>
+                                    <h6 class="text-primary mb-3">অ্যাকাউন্ট সেটিংস</h6>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-3">
+                                                {{ user_form.is_active }}
+                                                <label class="form-check-label" for="{{ user_form.is_active.id_for_label }}">
+                                                    {{ user_form.is_active.label }}
+                                                </label>
+                                                <div class="form-text">ব্যবহারকারী লগইন করতে পারবে কিনা</div>
+                                                {% if user_form.is_active.errors %}
+                                                    <div class="text-danger small">{{ user_form.is_active.errors.0 }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% if user.is_superuser %}
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-3">
+                                                {{ user_form.is_staff }}
+                                                <label class="form-check-label" for="{{ user_form.is_staff.id_for_label }}">
+                                                    {{ user_form.is_staff.label }}
+                                                </label>
+                                                <div class="form-text">অ্যাডমিন প্যানেল অ্যাক্সেস</div>
+                                                {% if user_form.is_staff.errors %}
+                                                    <div class="text-danger small">{{ user_form.is_staff.errors.0 }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="d-flex justify-content-between">
+                                        <a href="{% url 'users:admin_users' %}" class="btn btn-secondary">
+                                            <i class="fas fa-times me-2"></i>বাতিল করুন
+                                        </a>
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-save me-2"></i>পরিবর্তন সংরক্ষণ করুন
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <!-- User Info -->
+                        <div class="card admin-card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">ব্যবহারকারীর তথ্য</h6>
+                            </div>
+                            <div class="card-body text-center">
+                                <i class="fas fa-user-circle text-primary mb-3" style="font-size: 4rem;"></i>
+                                <h6>{{ user_obj.get_full_name|default:user_obj.username }}</h6>
+                                <p class="text-muted">@{{ user_obj.username }}</p>
+                                
+                                <div class="row text-center mt-3">
+                                    <div class="col-6">
+                                        <small class="text-muted d-block">যোগদান</small>
+                                        <strong>{{ user_obj.date_joined|date:"M Y" }}</strong>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted d-block">মোট অর্ডার</small>
+                                        <strong>{{ user_obj.orders.count }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="card admin-card">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">স্ট্যাটাস</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>অ্যাকাউন্ট:</span>
+                                    {% if user_obj.is_active %}
+                                        <span class="badge bg-success">সক্রিয়</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">নিষ্ক্রিয়</span>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>ভূমিকা:</span>
+                                    {% if user_obj.is_superuser %}
+                                        <span class="badge bg-danger">সুপার অ্যাডমিন</span>
+                                    {% elif user_obj.is_staff %}
+                                        <span class="badge bg-warning">স্টাফ</span>
+                                    {% else %}
+                                        <span class="badge bg-info">ব্যবহারকারী</span>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>শেষ লগইন:</span>
+                                    <small class="text-muted">{{ user_obj.last_login|date:"d M Y"|default:"কখনো নয়" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Bootstrap form validation
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %}

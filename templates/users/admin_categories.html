@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ক্যাটাগরি ব্যবস্থাপনা - অ্যাডমিন প্যানেল{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-sidebar {
+        background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+        min-height: 100vh;
+    }
+    .sidebar-link {
+        color: #ecf0f1;
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 5px;
+        margin: 5px 15px;
+        transition: all 0.3s ease;
+    }
+    .sidebar-link:hover, .sidebar-link.active {
+        background-color: rgba(255,255,255,0.1);
+        color: #fff;
+        text-decoration: none;
+    }
+    .admin-card {
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 admin-sidebar">
+            <div class="p-3">
+                <h4 class="text-white text-center mb-4">
+                    <i class="fas fa-user-shield me-2"></i>
+                    অ্যাডমিন প্যানেল
+                </h4>
+                
+                <nav class="nav flex-column">
+                    <a href="{% url 'users:admin_dashboard' %}" class="sidebar-link">
+                        <i class="fas fa-tachometer-alt me-2"></i>ড্যাশবোর্ড
+                    </a>
+                    <a href="{% url 'users:admin_products' %}" class="sidebar-link">
+                        <i class="fas fa-pills me-2"></i>ঔষধ ব্যবস্থাপনা
+                    </a>
+                    <a href="{% url 'users:admin_categories' %}" class="sidebar-link active">
+                        <i class="fas fa-list me-2"></i>ক্যাটাগরি
+                    </a>
+                    <a href="{% url 'users:admin_orders' %}" class="sidebar-link">
+                        <i class="fas fa-shopping-bag me-2"></i>অর্ডার ব্যবস্থাপনা
+                    </a>
+                    <a href="{% url 'users:admin_users' %}" class="sidebar-link">
+                        <i class="fas fa-users me-2"></i>ব্যবহারকারী
+                    </a>
+                    <a href="{% url 'users:admin_reports' %}" class="sidebar-link">
+                        <i class="fas fa-chart-bar me-2"></i>রিপোর্ট
+                    </a>
+                    <hr class="text-white-50">
+                    <a href="{% url 'main:home' %}" class="sidebar-link">
+                        <i class="fas fa-globe me-2"></i>ওয়েবসাইট দেখুন
+                    </a>
+                    <a href="{% url 'users:logout' %}" class="sidebar-link text-danger">
+                        <i class="fas fa-sign-out-alt me-2"></i>লগআউট
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-1">ক্যাটাগরি ব্যবস্থাপনা</h2>
+                        <p class="text-muted">ঔষধের ক্যাটাগরি তালিকা ও পরিচালনা</p>
+                    </div>
+                    <a href="{% url 'users:admin_add_category' %}" class="btn btn-success">
+                        <i class="fas fa-plus me-2"></i>নতুন ক্যাটাগরি যোগ করুন
+                    </a>
+                </div>
+
+                <!-- Categories Grid -->
+                <div class="row">
+                    {% for category in categories %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card admin-card h-100">
+                            <div class="card-body text-center">
+                                <div class="mb-3">
+                                    {% if category.icon %}
+                                        <i class="{{ category.icon }} text-primary" style="font-size: 3rem;"></i>
+                                    {% else %}
+                                        <i class="fas fa-folder text-primary" style="font-size: 3rem;"></i>
+                                    {% endif %}
+                                </div>
+                                <h5 class="card-title">{{ category.name }}</h5>
+                                <p class="text-muted mb-3">{{ category.product_count }} টি ঔষধ</p>
+                                
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'products:product_list' %}?category={{ category.slug }}" 
+                                       class="btn btn-sm btn-outline-info" target="_blank">
+                                        <i class="fas fa-eye me-1"></i>দেখুন
+                                    </a>
+                                    <a href="{% url 'users:admin_edit_category' category.id %}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit me-1"></i>সম্পাদনা
+                                    </a>
+                                    <a href="{% url 'users:admin_delete_category' category.id %}" 
+                                       class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash me-1"></i>মুছুন
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-light text-muted text-center">
+                                <small>তৈরি: {{ category.created_at|date:"d M Y" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-folder-open text-muted" style="font-size: 4rem;"></i>
+                            <h4 class="mt-3 text-muted">কোন ক্যাটাগরি পাওয়া যায়নি</h4>
+                            <p class="text-muted">প্রথম ক্যাটাগরি তৈরি করুন।</p>
+                            <a href="{% url 'users:admin_add_category' %}" class="btn btn-success">
+                                <i class="fas fa-plus me-2"></i>নতুন ক্যাটাগরি যোগ করুন
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Quick Stats -->
+                {% if categories %}
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card admin-card">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">ক্যাটাগরি পরিসংখ্যান</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-md-3">
+                                        <h3 class="text-primary">{{ categories.count }}</h3>
+                                        <p class="text-muted mb-0">মোট ক্যাটাগরি</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h3 class="text-success">
+                                            {% with categories|first as first_cat %}
+                                                {% if first_cat %}{{ categories.0.product_count }}{% else %}0{% endif %}
+                                            {% endwith %}
+                                        </h3>
+                                        <p class="text-muted mb-0">সর্বোচ্চ পণ্য</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h3 class="text-info">
+                                            {% for category in categories %}
+                                                {% if forloop.first %}{{ category.product_count }}{% endif %}
+                                            {% endfor %}
+                                        </h3>
+                                        <p class="text-muted mb-0">গড় পণ্য</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h3 class="text-warning">
+                                            {% now "Y" as current_year %}
+                                            {{ categories|length }}
+                                        </h3>
+                                        <p class="text-muted mb-0">এ বছর যোগ</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Enhanced category management
+document.addEventListener('DOMContentLoaded', function() {
+    // Delete confirmation
+    document.querySelectorAll('a[href*="admin_delete_category"]').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const categoryName = this.closest('.card-body').querySelector('.card-title').textContent;
+            if (confirm(`আপনি কি নিশ্চিত যে "${categoryName}" ক্যাটাগরি মুছে ফেলতে চান?`)) {
+                window.location.href = this.href;
+            }
+        });
+    });
+
+    // Animate cards on load
+    const cards = document.querySelectorAll('.admin-card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            card.style.transition = 'all 0.3s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

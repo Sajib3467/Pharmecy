@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}রিপোর্ট - অ্যাডমিন প্যানেল{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-sidebar {
+        background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+        min-height: 100vh;
+    }
+    .sidebar-link {
+        color: #ecf0f1;
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 5px;
+        margin: 5px 15px;
+        transition: all 0.3s ease;
+    }
+    .sidebar-link:hover, .sidebar-link.active {
+        background-color: rgba(255,255,255,0.1);
+        color: #fff;
+        text-decoration: none;
+    }
+    .admin-card {
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .chart-container {
+        position: relative;
+        height: 300px;
+        margin: 20px 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 admin-sidebar">
+            <div class="p-3">
+                <h4 class="text-white text-center mb-4">
+                    <i class="fas fa-user-shield me-2"></i>
+                    অ্যাডমিন প্যানেল
+                </h4>
+                
+                <nav class="nav flex-column">
+                    <a href="{% url 'users:admin_dashboard' %}" class="sidebar-link">
+                        <i class="fas fa-tachometer-alt me-2"></i>ড্যাশবোর্ড
+                    </a>
+                    <a href="{% url 'users:admin_products' %}" class="sidebar-link">
+                        <i class="fas fa-pills me-2"></i>ঔষধ ব্যবস্থাপনা
+                    </a>
+                    <a href="{% url 'users:admin_categories' %}" class="sidebar-link">
+                        <i class="fas fa-list me-2"></i>ক্যাটাগরি
+                    </a>
+                    <a href="{% url 'users:admin_orders' %}" class="sidebar-link">
+                        <i class="fas fa-shopping-bag me-2"></i>অর্ডার ব্যবস্থাপনা
+                    </a>
+                    <a href="{% url 'users:admin_users' %}" class="sidebar-link">
+                        <i class="fas fa-users me-2"></i>ব্যবহারকারী
+                    </a>
+                    <a href="{% url 'users:admin_reports' %}" class="sidebar-link active">
+                        <i class="fas fa-chart-bar me-2"></i>রিপোর্ট
+                    </a>
+                    <hr class="text-white-50">
+                    <a href="{% url 'main:home' %}" class="sidebar-link">
+                        <i class="fas fa-globe me-2"></i>ওয়েবসাইট দেখুন
+                    </a>
+                    <a href="{% url 'users:logout' %}" class="sidebar-link text-danger">
+                        <i class="fas fa-sign-out-alt me-2"></i>লগআউট
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-1">রিপোর্ট ও পরিসংখ্যান</h2>
+                        <p class="text-muted">বিক্রয় ও ব্যবসায়িক তথ্য বিশ্লেষণ</p>
+                    </div>
+                </div>
+
+                <!-- Monthly Sales Report -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card admin-card">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>মাসিক বিক্রয় রিপোর্ট (গত ৬ মাস)</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if monthly_sales %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>মাস</th>
+                                                <th>মোট অর্ডার</th>
+                                                <th>মোট বিক্রয়</th>
+                                                <th>গড় অর্ডার মূল্য</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for sale in monthly_sales %}
+                                            <tr>
+                                                <td>{{ sale.month|date:"F Y" }}</td>
+                                                <td>{{ sale.order_count }}</td>
+                                                <td>৳{{ sale.total_sales|floatformat:0 }}</td>
+                                                <td>৳{% widthratio sale.total_sales sale.order_count 1 %}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-chart-line text-muted" style="font-size: 2rem;"></i>
+                                    <p class="text-muted mt-2">এখনো কোন বিক্রয় তথ্য নেই</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Selling Products -->
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card admin-card">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>সর্বাধিক বিক্রিত ঔষধ</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if top_products %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>র‍্যাঙ্ক</th>
+                                                <th>ঔষধের নাম</th>
+                                                <th>বিক্রিত পরিমাণ</th>
+                                                <th>মোট আয়</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for product in top_products %}
+                                            <tr>
+                                                <td>
+                                                    <span class="badge bg-{% if forloop.counter == 1 %}warning{% elif forloop.counter == 2 %}secondary{% elif forloop.counter == 3 %}info{% else %}light text-dark{% endif %}">
+                                                        #{{ forloop.counter }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ product.product__name }}</td>
+                                                <td>{{ product.total_quantity }}</td>
+                                                <td>৳{{ product.total_revenue|floatformat:0 }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-trophy text-muted" style="font-size: 2rem;"></i>
+                                    <p class="text-muted mt-2">এখনো কোন বিক্রয় তথ্য নেই</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <!-- Quick Summary -->
+                        <div class="card admin-card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>দ্রুত সারসংক্ষেপ</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between">
+                                        <span>আজকের বিক্রয়:</span>
+                                        <strong>৳০</strong>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between">
+                                        <span>এ সপ্তাহে:</span>
+                                        <strong>৳০</strong>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between">
+                                        <span>এ মাসে:</span>
+                                        <strong>৳০</strong>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>সর্বমোট:</span>
+                                        <strong>৳
+                                            {% for sale in monthly_sales %}
+                                                {% if forloop.first %}{{ sale.total_sales|floatformat:0 }}{% endif %}
+                                            {% empty %}০{% endfor %}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Export Options -->
+                        <div class="card admin-card">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="fas fa-download me-2"></i>রিপোর্ট ডাউনলোড</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-success btn-sm" disabled>
+                                        <i class="fas fa-file-excel me-2"></i>Excel ফাইল
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-sm" disabled>
+                                        <i class="fas fa-file-pdf me-2"></i>PDF রিপোর্ট
+                                    </button>
+                                    <button class="btn btn-outline-info btn-sm" disabled>
+                                        <i class="fas fa-file-csv me-2"></i>CSV ফাইল
+                                    </button>
+                                </div>
+                                <small class="text-muted mt-2 d-block">এই ফিচারগুলো শীঘ্রই যোগ করা হবে।</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Reports -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card admin-card">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="fas fa-clock me-2"></i>সাম্প্রতিক কার্যকলাপ</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="text-center py-4">
+                                    <i class="fas fa-clock text-muted" style="font-size: 2rem;"></i>
+                                    <p class="text-muted mt-2">কার্যকলাপ ট্র্যাকিং শীঘ্রই যোগ করা হবে</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card admin-card">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="fas fa-users me-2"></i>গ্রাহক পরিসংখ্যান</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="text-center py-4">
+                                    <i class="fas fa-users text-muted" style="font-size: 2rem;"></i>
+                                    <p class="text-muted mt-2">গ্রাহক বিশ্লেষণ শীঘ্রই যোগ করা হবে</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

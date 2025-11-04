@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load widget_tweaks %}
+
+{% block title %}প্রোফাইল - {{ user.get_full_name }} - বক্কর ফার্মেসি{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-4">
+            <!-- Profile Sidebar -->
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle text-primary" style="font-size: 4rem;"></i>
+                    </div>
+                    <h5 class="card-title">{{ user.get_full_name }}</h5>
+                    <p class="text-muted">@{{ user.username }}</p>
+                    <p class="small text-muted">
+                        <i class="fas fa-calendar-alt me-1"></i>
+                        সদস্য হয়েছেন: {{ user.date_joined|date:"F Y" }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>পরিসংখ্যান</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary mb-0">{{ total_orders }}</h4>
+                            <small class="text-muted">মোট অর্ডার</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success mb-0">৳{{ total_spent|floatformat:0 }}</h4>
+                            <small class="text-muted">মোট খরচ</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="card shadow-sm mt-3">
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'users:profile' %}" class="btn btn-outline-primary {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                            <i class="fas fa-user me-2"></i>প্রোফাইল তথ্য
+                        </a>
+                        <a href="{% url 'orders:order_history' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-shopping-bag me-2"></i>অর্ডার ইতিহাস
+                        </a>
+                        <a href="{% url 'orders:cart' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-shopping-cart me-2"></i>কার্ট
+                        </a>
+                        <a href="{% url 'users:logout' %}" class="btn btn-outline-danger">
+                            <i class="fas fa-sign-out-alt me-2"></i>লগআউট
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <!-- Profile Information -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-edit me-2"></i>প্রোফাইল সম্পাদনা</h5>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ user_form.first_name.id_for_label }}" class="form-label">
+                                        নামের প্রথম অংশ
+                                    </label>
+                                    {{ user_form.first_name|add_class:"form-control" }}
+                                    {% if user_form.first_name.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in user_form.first_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ user_form.last_name.id_for_label }}" class="form-label">
+                                        নামের শেষ অংশ
+                                    </label>
+                                    {{ user_form.last_name|add_class:"form-control" }}
+                                    {% if user_form.last_name.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in user_form.last_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ user_form.email.id_for_label }}" class="form-label">
+                                ইমেইল ঠিকানা
+                            </label>
+                            {{ user_form.email|add_class:"form-control" }}
+                            {% if user_form.email.errors %}
+                                <div class="text-danger small">
+                                    {% for error in user_form.email.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <hr>
+                        <h6 class="text-primary mb-3">ব্যক্তিগত তথ্য</h6>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ profile_form.phone.id_for_label }}" class="form-label">
+                                        ফোন নম্বর
+                                    </label>
+                                    {{ profile_form.phone|add_class:"form-control" }}
+                                    {% if profile_form.phone.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in profile_form.phone.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ profile_form.date_of_birth.id_for_label }}" class="form-label">
+                                        জন্মতারিখ
+                                    </label>
+                                    {{ profile_form.date_of_birth|add_class:"form-control" }}
+                                    {% if profile_form.date_of_birth.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in profile_form.date_of_birth.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ profile_form.address.id_for_label }}" class="form-label">
+                                ঠিকানা
+                            </label>
+                            {{ profile_form.address|add_class:"form-control" }}
+                            {% if profile_form.address.errors %}
+                                <div class="text-danger small">
+                                    {% for error in profile_form.address.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>পরিবর্তন সংরক্ষণ করুন
+                            </button>
+                            <a href="{% url 'users:change_password' %}" class="btn btn-outline-warning">
+                                <i class="fas fa-key me-2"></i>পাসওয়ার্ড পরিবর্তন
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="fas fa-history me-2"></i>সাম্প্রতিক অর্ডার</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_orders %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>অর্ডার নম্বর</th>
+                                        <th>তারিখ</th>
+                                        <th>মোট</th>
+                                        <th>অবস্থা</th>
+                                        <th>কার্যক্রম</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in recent_orders %}
+                                        <tr>
+                                            <td>#{{ order.id }}</td>
+                                            <td>{{ order.created_at|date:"d M, Y" }}</td>
+                                            <td>৳{{ order.total_amount }}</td>
+                                            <td>
+                                                <span class="badge bg-{% if order.status == 'completed' %}success{% elif order.status == 'pending' %}warning{% else %}secondary{% endif %}">
+                                                    {% if order.status == 'pending' %}অপেক্ষমাণ{% elif order.status == 'completed' %}সম্পূর্ণ{% else %}{{ order.status }}{% endif %}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-sm btn-outline-primary">
+                                                    বিস্তারিত
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <a href="{% url 'orders:order_history' %}" class="btn btn-outline-primary btn-sm">
+                                সব অর্ডার দেখুন
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-shopping-bag text-muted" style="font-size: 2rem;"></i>
+                            <p class="text-muted mt-2">এখনও কোন অর্ডার করেননি</p>
+                            <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+                                কিনাকাটা শুরু করুন
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Bootstrap form validation
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %}

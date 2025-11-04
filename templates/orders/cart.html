@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+
+{% block title %}কার্ট - বক্কর ফার্মেসি{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'main:home' %}">হোম</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">কার্ট</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shopping-cart me-2"></i>
+                        আপনার কার্ট ({{ cart.items.count }} টি পণ্য)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if cart.items.exists %}
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>পণ্য</th>
+                                        <th>দাম</th>
+                                        <th>পরিমাণ</th>
+                                        <th>মোট</th>
+                                        <th>কার্যক্রম</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in cart.items.all %}
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    {% if item.product.image %}
+                                                        <img src="{{ item.product.image.url }}" 
+                                                             alt="{{ item.product.name }}" 
+                                                             class="img-thumbnail me-3" 
+                                                             style="width: 60px; height: 60px; object-fit: cover;">
+                                                    {% else %}
+                                                        <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                                             style="width: 60px; height: 60px;">
+                                                            <i class="fas fa-pills text-muted"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                    <div>
+                                                        <h6 class="mb-1">
+                                                            <a href="{% url 'products:product_detail' item.product.slug %}" 
+                                                               class="text-decoration-none">
+                                                                {{ item.product.name }}
+                                                            </a>
+                                                        </h6>
+                                                        <small class="text-muted">{{ item.product.brand }}</small>
+                                                        {% if item.product.prescription_required %}
+                                                            <br><span class="badge bg-warning text-dark">
+                                                                <i class="fas fa-prescription me-1"></i>প্রেসক্রিপশন প্রয়োজন
+                                                            </span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                {% if item.product.discounted_price != item.product.price %}
+                                                    <span class="text-decoration-line-through text-muted">৳{{ item.product.price }}</span><br>
+                                                    <span class="fw-bold text-success">৳{{ item.product.discounted_price }}</span>
+                                                {% else %}
+                                                    <span class="fw-bold">৳{{ item.product.price }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <form method="post" action="{% url 'orders:update_cart' item.id %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <div class="input-group" style="width: 120px;">
+                                                        <button class="btn btn-outline-secondary btn-sm" type="button" 
+                                                                onclick="decreaseQuantity({{ item.id }})">
+                                                            <i class="fas fa-minus"></i>
+                                                        </button>
+                                                        <input type="number" name="quantity" 
+                                                               class="form-control form-control-sm text-center" 
+                                                               value="{{ item.quantity }}" 
+                                                               min="1" 
+                                                               max="{{ item.product.stock_quantity }}"
+                                                               id="quantity-{{ item.id }}"
+                                                               onchange="this.form.submit()">
+                                                        <button class="btn btn-outline-secondary btn-sm" type="button" 
+                                                                onclick="increaseQuantity({{ item.id }}, {{ item.product.stock_quantity }})">
+                                                            <i class="fas fa-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                                <small class="text-muted d-block">স্টক: {{ item.product.stock_quantity }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="fw-bold">৳{{ item.total }}</span>
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'orders:remove_from_cart' item.id %}" 
+                                                   class="btn btn-outline-danger btn-sm"
+                                                   onclick="return confirm('আপনি কি নিশ্চিত যে এই পণ্যটি কার্ট থেকে সরাতে চান?')">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-3">
+                            <a href="{% url 'products:product_list' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left me-2"></i>কিনাকাটা চালিয়ে যান
+                            </a>
+                            <form method="post" action="{% url 'orders:clear_cart' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger"
+                                        onclick="return confirm('আপনি কি নিশ্চিত যে পুরো কার্ট খালি করতে চান?')">
+                                    <i class="fas fa-trash me-2"></i>কার্ট খালি করুন
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-shopping-cart text-muted mb-3" style="font-size: 4rem;"></i>
+                            <h4 class="text-muted">আপনার কার্ট খালি</h4>
+                            <p class="text-muted">এখনও কোন পণ্য যোগ করা হয়নি</p>
+                            <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+                                <i class="fas fa-shopping-bag me-2"></i>কিনাকাটা শুরু করুন
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if cart.items.exists %}
+            <div class="col-md-4">
+                <!-- Order Summary -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">
+                            <i class="fas fa-receipt me-2"></i>অর্ডার সংক্ষিপ্তসার
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>সাবটোটাল ({{ cart.items.count }} টি পণ্য):</span>
+                            <span>৳{{ cart.subtotal }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>ডেলিভারি চার্জ:</span>
+                            <span class="text-success">বিনামূল্যে</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong>মোট:</strong>
+                            <strong class="text-primary">৳{{ cart.subtotal }}</strong>
+                        </div>
+
+                        <div class="d-grid">
+                            <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-credit-card me-2"></i>চেকআউট
+                            </a>
+                        </div>
+
+                        <!-- Prescription Notice -->
+                        {% if prescription_required %}
+                            <div class="alert alert-warning mt-3">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>গুরুত্বপূর্ণ:</strong> আপনার কার্টে এমন ওষুধ রয়েছে যার জন্য ডাক্তারের প্রেসক্রিপশন প্রয়োজন।
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Trust Indicators -->
+                <div class="card shadow-sm mt-3">
+                    <div class="card-body">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-shield-alt me-2"></i>আমাদের প্রতিশ্রুতি
+                        </h6>
+                        <div class="row text-center">
+                            <div class="col-12 mb-2">
+                                <i class="fas fa-truck text-success me-2"></i>
+                                <small>বিনামূল্যে ডেলিভারি</small>
+                            </div>
+                            <div class="col-12 mb-2">
+                                <i class="fas fa-certificate text-warning me-2"></i>
+                                <small>১০০% অথেনটিক ওষুধ</small>
+                            </div>
+                            <div class="col-12 mb-2">
+                                <i class="fas fa-clock text-info me-2"></i>
+                                <small>২৪ ঘন্টা সার্ভিস</small>
+                            </div>
+                            <div class="col-12">
+                                <i class="fas fa-phone text-primary me-2"></i>
+                                <small>জরুরি হটলাইন: ০১৭০০০০০০০০</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function decreaseQuantity(itemId) {
+    const input = document.getElementById(`quantity-${itemId}`);
+    const currentValue = parseInt(input.value);
+    if (currentValue > 1) {
+        input.value = currentValue - 1;
+        input.form.submit();
+    }
+}
+
+function increaseQuantity(itemId, maxStock) {
+    const input = document.getElementById(`quantity-${itemId}`);
+    const currentValue = parseInt(input.value);
+    if (currentValue < maxStock) {
+        input.value = currentValue + 1;
+        input.form.submit();
+    } else {
+        alert(`সর্বোচ্চ ${maxStock}টি পণ্য অর্ডার করা যাবে।`);
+    }
+}
+</script>
+{% endblock %}

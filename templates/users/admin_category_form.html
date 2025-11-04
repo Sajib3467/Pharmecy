@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}{{ title }} - অ্যাডমিন প্যানেল{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-sidebar {
+        background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+        min-height: 100vh;
+    }
+    .sidebar-link {
+        color: #ecf0f1;
+        text-decoration: none;
+        padding: 12px 20px;
+        display: block;
+        border-radius: 5px;
+        margin: 5px 15px;
+        transition: all 0.3s ease;
+    }
+    .sidebar-link:hover, .sidebar-link.active {
+        background-color: rgba(255,255,255,0.1);
+        color: #fff;
+        text-decoration: none;
+    }
+    .admin-card {
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 admin-sidebar">
+            <div class="p-3">
+                <h4 class="text-white text-center mb-4">
+                    <i class="fas fa-user-shield me-2"></i>
+                    অ্যাডমিন প্যানেল
+                </h4>
+                
+                <nav class="nav flex-column">
+                    <a href="{% url 'users:admin_dashboard' %}" class="sidebar-link">
+                        <i class="fas fa-tachometer-alt me-2"></i>ড্যাশবোর্ড
+                    </a>
+                    <a href="{% url 'users:admin_products' %}" class="sidebar-link">
+                        <i class="fas fa-pills me-2"></i>ঔষধ ব্যবস্থাপনা
+                    </a>
+                    <a href="{% url 'users:admin_categories' %}" class="sidebar-link active">
+                        <i class="fas fa-list me-2"></i>ক্যাটাগরি
+                    </a>
+                    <a href="{% url 'users:admin_orders' %}" class="sidebar-link">
+                        <i class="fas fa-shopping-bag me-2"></i>অর্ডার ব্যবস্থাপনা
+                    </a>
+                    <a href="{% url 'users:admin_users' %}" class="sidebar-link">
+                        <i class="fas fa-users me-2"></i>ব্যবহারকারী
+                    </a>
+                    <a href="{% url 'users:admin_reports' %}" class="sidebar-link">
+                        <i class="fas fa-chart-bar me-2"></i>রিপোর্ট
+                    </a>
+                    <hr class="text-white-50">
+                    <a href="{% url 'main:home' %}" class="sidebar-link">
+                        <i class="fas fa-globe me-2"></i>ওয়েবসাইট দেখুন
+                    </a>
+                    <a href="{% url 'users:logout' %}" class="sidebar-link text-danger">
+                        <i class="fas fa-sign-out-alt me-2"></i>লগআউট
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-1">{{ title }}</h2>
+                        <p class="text-muted">ক্যাটাগরির তথ্য পূরণ করুন</p>
+                    </div>
+                    <a href="{% url 'users:admin_categories' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>ক্যাটাগরি তালিকায় ফিরুন
+                    </a>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Category Form -->
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card admin-card">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">ক্যাটাগরি তথ্য</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="post" class="needs-validation" novalidate>
+                                    {% csrf_token %}
+                                    
+                                    <div class="mb-3">
+                                        <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }} *</label>
+                                        {{ form.name }}
+                                        {% if form.name.errors %}
+                                            <div class="text-danger small">{{ form.name.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.slug.id_for_label }}" class="form-label">{{ form.slug.label }}</label>
+                                        {{ form.slug }}
+                                        <div class="form-text">{{ form.slug.help_text }}</div>
+                                        {% if form.slug.errors %}
+                                            <div class="text-danger small">{{ form.slug.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.icon.id_for_label }}" class="form-label">{{ form.icon.label }}</label>
+                                        {{ form.icon }}
+                                        <div class="form-text">FontAwesome আইকন ক্লাস, যেমন: fas fa-pills, fas fa-heart, fas fa-stethoscope</div>
+                                        {% if form.icon.errors %}
+                                            <div class="text-danger small">{{ form.icon.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }}</label>
+                                        {{ form.description }}
+                                        {% if form.description.errors %}
+                                            <div class="text-danger small">{{ form.description.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="d-flex justify-content-between">
+                                        <a href="{% url 'users:admin_categories' %}" class="btn btn-secondary">
+                                            <i class="fas fa-times me-2"></i>বাতিল করুন
+                                        </a>
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-save me-2"></i>
+                                            {% if action == 'add' %}
+                                                ক্যাটাগরি যোগ করুন
+                                            {% else %}
+                                                পরিবর্তন সংরক্ষণ করুন
+                                            {% endif %}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <!-- Icon Preview -->
+                        <div class="card admin-card">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">আইকন প্রিভিউ</h6>
+                            </div>
+                            <div class="card-body text-center">
+                                <div id="icon-preview" class="mb-3">
+                                    <i class="fas fa-folder text-muted" style="font-size: 3rem;"></i>
+                                </div>
+                                <small class="text-muted">আইকন ক্লাস লিখলে এখানে দেখা যাবে</small>
+                            </div>
+                        </div>
+
+                        <!-- Popular Icons -->
+                        <div class="card admin-card mt-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">জনপ্রিয় আইকন</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-2 text-center">
+                                    <div class="col-4">
+                                        <div class="border rounded p-2 icon-option" data-icon="fas fa-pills" style="cursor: pointer;">
+                                            <i class="fas fa-pills text-primary"></i>
+                                            <small class="d-block">Pills</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="border rounded p-2 icon-option" data-icon="fas fa-heart" style="cursor: pointer;">
+                                            <i class="fas fa-heart text-danger"></i>
+                                            <small class="d-block">Heart</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="border rounded p-2 icon-option" data-icon="fas fa-stethoscope" style="cursor: pointer;">
+                                            <i class="fas fa-stethoscope text-success"></i>
+                                            <small class="d-block">Stethoscope</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="border rounded p-2 icon-option" data-icon="fas fa-capsules" style="cursor: pointer;">
+                                            <i class="fas fa-capsules text-warning"></i>
+                                            <small class="d-block">Capsules</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="border rounded p-2 icon-option" data-icon="fas fa-syringe" style="cursor: pointer;">
+                                            <i class="fas fa-syringe text-info"></i>
+                                            <small class="d-block">Syringe</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="border rounded p-2 icon-option" data-icon="fas fa-thermometer" style="cursor: pointer;">
+                                            <i class="fas fa-thermometer text-secondary"></i>
+                                            <small class="d-block">Thermometer</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-generate slug from name
+document.getElementById('{{ form.name.id_for_label }}').addEventListener('input', function() {
+    const name = this.value;
+    const slug = name.toLowerCase()
+        .replace(/[^\w\s-]/g, '') // Remove special characters
+        .replace(/\s+/g, '-')     // Replace spaces with dashes
+        .replace(/-+/g, '-');     // Remove multiple dashes
+    
+    const slugField = document.getElementById('{{ form.slug.id_for_label }}');
+    if (!slugField.value || slugField.getAttribute('data-auto') !== 'false') {
+        slugField.value = slug;
+        slugField.setAttribute('data-auto', 'true');
+    }
+});
+
+document.getElementById('{{ form.slug.id_for_label }}').addEventListener('input', function() {
+    this.setAttribute('data-auto', 'false');
+});
+
+// Icon preview
+function updateIconPreview() {
+    const iconClass = document.getElementById('{{ form.icon.id_for_label }}').value;
+    const preview = document.getElementById('icon-preview');
+    
+    if (iconClass.trim()) {
+        preview.innerHTML = `<i class="${iconClass} text-primary" style="font-size: 3rem;"></i>`;
+    } else {
+        preview.innerHTML = '<i class="fas fa-folder text-muted" style="font-size: 3rem;"></i>';
+    }
+}
+
+document.getElementById('{{ form.icon.id_for_label }}').addEventListener('input', updateIconPreview);
+
+// Icon selection
+document.querySelectorAll('.icon-option').forEach(option => {
+    option.addEventListener('click', function() {
+        const iconClass = this.getAttribute('data-icon');
+        document.getElementById('{{ form.icon.id_for_label }}').value = iconClass;
+        updateIconPreview();
+        
+        // Remove previous selection
+        document.querySelectorAll('.icon-option').forEach(opt => {
+            opt.classList.remove('bg-primary', 'text-white');
+        });
+        
+        // Add selection to current
+        this.classList.add('bg-primary', 'text-white');
+    });
+});
+
+// Initialize icon preview
+updateIconPreview();
+
+// Bootstrap form validation
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %}

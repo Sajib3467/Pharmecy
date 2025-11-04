@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ইমেইল যাচাইকরণ - বক্কর ফার্মেসি{% endblock %}
+
+{% block extra_css %}
+<style>
+    .verify-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .verify-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        border: none;
+        overflow: hidden;
+    }
+    .verify-header {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+    .verify-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.9;
+    }
+    .otp-input {
+        font-size: 1.5rem;
+        text-align: center;
+        letter-spacing: 0.5rem;
+        font-weight: bold;
+        border: 2px solid #28a745;
+        border-radius: 10px;
+        padding: 1rem;
+    }
+    .otp-input:focus {
+        border-color: #20c997;
+        box-shadow: 0 0 0 0.25rem rgba(40, 167, 69, 0.25);
+    }
+    .btn-verify {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+        padding: 0.8rem 2rem;
+        font-size: 1.1rem;
+        font-weight: bold;
+        border-radius: 50px;
+        color: white;
+        transition: all 0.3s ease;
+    }
+    .btn-verify:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        color: white;
+    }
+    .btn-resend {
+        background: transparent;
+        border: 2px solid #007bff;
+        color: #007bff;
+        padding: 0.6rem 1.5rem;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+    }
+    .btn-resend:hover {
+        background: #007bff;
+        color: white;
+    }
+    .email-info {
+        background: #e3f2fd;
+        border-left: 4px solid #2196F3;
+        padding: 1rem;
+        border-radius: 5px;
+        margin: 1rem 0;
+    }
+    .timer {
+        color: #dc3545;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="verify-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card verify-card">
+                    <!-- Header -->
+                    <div class="verify-header">
+                        <div class="verify-icon">🔐</div>
+                        <h2 class="mb-0">ইমেইল যাচাইকরণ</h2>
+                        <p class="mb-0">OTP কোড দিয়ে আপনার অ্যাকাউন্ট সক্রিয় করুন</p>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <h4>প্রিয় {{ user.get_full_name|default:user.username }},</h4>
+                            <div class="email-info">
+                                <i class="fas fa-envelope me-2"></i>
+                                আপনার ইমেইল <strong>{{ email }}</strong> এ একটি ৬ ডিজিটের OTP কোড পাঠানো হয়েছে।
+                            </div>
+                            <p class="timer">⏰ কোডটি ১০ মিনিটের জন্য বৈধ</p>
+                        </div>
+
+                        <!-- OTP Form -->
+                        <form method="post" class="text-center">
+                            {% csrf_token %}
+                            
+                            <div class="mb-4">
+                                <label for="otp_code" class="form-label">OTP কোড প্রবেশ করুন</label>
+                                <input 
+                                    type="text" 
+                                    class="form-control otp-input" 
+                                    id="otp_code" 
+                                    name="otp_code" 
+                                    placeholder="000000"
+                                    maxlength="6"
+                                    pattern="[0-9]{6}"
+                                    required
+                                    autocomplete="off"
+                                >
+                                <div class="form-text">কোডটি আপনার ইমেইলে পাবেন</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-verify mb-3">
+                                <i class="fas fa-check-circle me-2"></i>যাচাই করুন
+                            </button>
+
+                            <div class="d-flex justify-content-center gap-3">
+                                <a href="{% url 'users:resend_otp' user.id %}" class="btn btn-resend">
+                                    <i class="fas fa-redo me-2"></i>আবার পাঠান
+                                </a>
+                                <a href="{% url 'users:register' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>পিছনে যান
+                                </a>
+                            </div>
+                        </form>
+
+                        <!-- Help Text -->
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <h6><i class="fas fa-info-circle me-2 text-info"></i>সাহায্য:</h6>
+                            <ul class="small mb-0">
+                                <li>ইমেইল না পেলে আপনার Spam ফোল্ডার চেক করুন</li>
+                                <li>কোডটি ১০ মিনিট পর মেয়াদ উত্তীর্ণ হয়ে যাবে</li>
+                                <li>সমস্যা হলে "আবার পাঠান" বাটনে ক্লিক করুন</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const otpInput = document.getElementById('otp_code');
+    
+    // Auto-format OTP input
+    otpInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, ''); // Only digits
+        if (value.length > 6) {
+            value = value.slice(0, 6);
+        }
+        e.target.value = value;
+        
+        // Auto-submit when 6 digits entered
+        if (value.length === 6) {
+            // Auto-focus submit button
+            document.querySelector('.btn-verify').focus();
+        }
+    });
+    
+    // Focus on OTP input when page loads
+    otpInput.focus();
+    
+    // Prevent non-numeric input
+    otpInput.addEventListener('keypress', function(e) {
+        if (!/[0-9]/.test(e.key) && !['Backspace', 'Delete', 'Tab', 'Escape', 'Enter'].includes(e.key)) {
+            e.preventDefault();
+        }
+    });
+    
+    // Countdown timer (optional enhancement)
+    let timeLeft = 600; // 10 minutes in seconds
+    const timerElement = document.querySelector('.timer');
+    
+    function updateTimer() {
+        if (timeLeft > 0) {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.innerHTML = `⏰ কোডটি ${minutes}:${seconds.toString().padStart(2, '0')} মিনিটের জন্য বৈধ`;
+            timeLeft--;
+        } else {
+            timerElement.innerHTML = '⏰ কোডের মেয়াদ শেষ - আবার পাঠান';
+            timerElement.style.color = '#dc3545';
+        }
+    }
+    
+    // Update timer every second
+    setInterval(updateTimer, 1000);
+});
+</script>
+{% endblock %}
